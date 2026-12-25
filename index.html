@@ -1,0 +1,984 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Soft Life Arcade</title>
+<meta name="description" content="Decorate your dream room, build your vision board and discover your soft life era. A cozy mini arcade by Soft Life Diary.">
+<meta name="theme-color" content="#FCE4EC">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,600;0,700;1,500&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root { --rose: #C2577F; --deep: #8A3A5C; --pink: #F6A9C2; --blush: #FDE1EA; --soft: #A0607C; --line: #F3C9D7; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body { margin: 0; font-family: Quicksand, system-ui, sans-serif; color: var(--deep); background: linear-gradient(170deg, #FFF1F5 0%, #FCE4EC 50%, #EFE6FB 100%) fixed; min-height: 100vh; }
+  .wrap { max-width: 480px; margin: 0 auto; padding: calc(14px + env(safe-area-inset-top)) 16px calc(30px + env(safe-area-inset-bottom)); }
+  .view[hidden] { display: none; }
+  .bow { display: block; margin: 0 auto 2px; }
+  h1 { font-family: 'Great Vibes', cursive; font-weight: 400; font-size: 54px; line-height: 1; margin: 0; color: var(--rose); text-align: center; }
+  h2 { font-family: 'Great Vibes', cursive; font-weight: 400; font-size: 42px; line-height: 1.05; margin: 0; color: var(--rose); text-align: center; }
+  .sub { font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 19px; margin: 4px 0 16px; color: var(--soft); text-align: center; }
+  .back { display: inline-block; color: var(--rose); font-weight: 700; text-decoration: none; padding: 6px 2px; font-size: 15px; }
+  .card { background: #ffffffd9; border: 1.5px solid var(--line); border-radius: 26px; padding: 16px; box-shadow: 0 10px 28px #c2577f14; }
+  .game { display: flex; gap: 14px; align-items: center; text-decoration: none; color: inherit; margin-bottom: 14px; transition: transform .15s; }
+  .game:active { transform: scale(.97); }
+  .game .ic { flex: 0 0 74px; height: 74px; border-radius: 22px; display: grid; place-items: center; background: var(--blush); }
+  .game b { font-size: 18px; display: block; }
+  .game span { font-size: 14px; color: var(--soft); }
+  .game em { margin-left: auto; font-style: normal; font-size: 22px; color: var(--rose); }
+  .foot { text-align: center; margin-top: 18px; font-size: 13px; color: var(--soft); }
+  .foot a { color: var(--rose); font-weight: 700; text-decoration: none; }
+  /* editor */
+  .stage { position: relative; border-radius: 24px; overflow: hidden; border: 1.5px solid var(--line); box-shadow: 0 10px 28px #c2577f1f; background: #fff; }
+  .stage svg { display: block; width: 100%; height: auto; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+  .stage [data-id] { cursor: grab; touch-action: none; }
+  #board-stage { max-width: 330px; margin: 0 auto; }
+  .tools { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; margin: 10px 0 0; min-height: 46px; }
+  .tools button, .pill { border: 1.5px solid var(--line); background: #fff; color: var(--deep); font: 700 14px Quicksand, sans-serif; border-radius: 99px; min-height: 42px; min-width: 42px; padding: 0 14px; }
+  .tools button:active, .pill:active { transform: scale(.95); }
+  .pill.solid { background: var(--rose); border-color: var(--rose); color: #fff; }
+  .hint { text-align: center; font-size: 13px; color: var(--soft); margin: 10px 0 0; min-height: 18px; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-top: 12px; }
+  .label { display: block; font-weight: 700; font-size: 13px; color: var(--soft); margin: 14px 2px 6px; text-transform: uppercase; letter-spacing: .06em; }
+  .sw { width: 34px; height: 34px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1.5px var(--line); padding: 0; }
+  .sw[aria-pressed=true] { box-shadow: 0 0 0 3px var(--rose); }
+  .tabs { display: flex; gap: 6px; overflow-x: auto; padding: 2px; scrollbar-width: none; }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tab { flex: none; border: 1.5px solid var(--line); background: #fff; color: var(--deep); font: 700 13px Quicksand, sans-serif; border-radius: 99px; padding: 8px 14px; }
+  .tab[aria-pressed=true] { background: var(--rose); color: #fff; border-color: var(--rose); }
+  .lib { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 10px; }
+  .lib button { border: 1.5px solid var(--line); background: #fff; border-radius: 18px; padding: 6px 4px 4px; display: grid; justify-items: center; gap: 2px; font: 600 11px Quicksand, sans-serif; color: var(--soft); }
+  .lib button:active { transform: scale(.94); }
+  .lib svg { width: 54px; height: 46px; }
+  .inrow { display: flex; gap: 8px; margin-top: 10px; }
+  .inrow input { flex: 1; min-width: 0; font: 600 16px Quicksand, sans-serif; color: var(--deep); border: 1.5px solid var(--line); border-radius: 99px; padding: 11px 16px; outline: none; background: #fff; }
+  .inrow input:focus { border-color: var(--rose); }
+  .ideas { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .ideas button { border: 1px dashed var(--pink); background: #fff8fa; color: var(--deep); font: 600 13px Quicksand, sans-serif; border-radius: 99px; padding: 7px 12px; }
+  .lib button { position: relative; }
+  .lib button.locked { opacity: .55; background: #faf4f6; }
+  .lib button.locked svg { filter: grayscale(.6); }
+  .lk { position: absolute; top: 4px; right: 6px; font-size: 12px; }
+  .nw { position: absolute; top: 4px; right: 5px; background: var(--rose); color: #fff; font-size: 9px; font-weight: 700; border-radius: 99px; padding: 1px 6px; text-transform: uppercase; }
+  .rw { display: flex; gap: 10px; align-items: center; padding: 9px 0; border-top: 1px dashed var(--line); }
+  .rw b { display: block; font-size: 14px; }
+  .rw span { display: block; font-size: 12px; color: var(--soft); }
+  .rw em { font-style: normal; font-size: 12px; font-weight: 700; color: var(--rose); white-space: nowrap; }
+  .rwi { flex: 0 0 30px; height: 30px; border-radius: 50%; display: grid !important; place-items: center; background: #f6eef1; font-size: 13px !important; }
+  .rw.ok .rwi { background: var(--rose); color: #fff !important; }
+  .rwbar { display: block; height: 6px; border-radius: 99px; background: #f3e4ea; margin-top: 5px; overflow: hidden; }
+  .rwbar i { display: block; height: 100%; background: linear-gradient(90deg, var(--pink), var(--rose)); }
+  /* quiz */
+  .qprog { height: 8px; border-radius: 99px; background: #fff; border: 1px solid var(--line); overflow: hidden; margin: 6px 0 14px; }
+  .qprog i { display: block; height: 100%; background: linear-gradient(90deg, var(--pink), var(--rose)); transition: width .3s; }
+  .qtext { font-family: 'Cormorant Garamond', serif; font-weight: 700; font-size: 27px; line-height: 1.2; text-align: center; margin: 4px 0 16px; }
+  .opt { display: block; width: 100%; text-align: left; border: 1.5px solid var(--line); background: #fff; color: var(--deep); font: 600 16px Quicksand, sans-serif; border-radius: 20px; padding: 15px 16px; margin-bottom: 10px; transition: transform .12s, background .2s; }
+  .opt:active { transform: scale(.98); background: var(--blush); }
+  .res { text-align: center; }
+  .res .badge { display: inline-block; font-weight: 700; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--soft); }
+  .res h3 { font-family: 'Great Vibes', cursive; font-weight: 400; font-size: 46px; color: var(--rose); margin: 4px 0 6px; line-height: 1.05; }
+  .res p { margin: 8px 0; line-height: 1.5; }
+  .chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 10px 0; }
+  .chips span { background: var(--blush); border-radius: 99px; padding: 6px 12px; font-weight: 700; font-size: 13px; }
+  .res q { display: block; font-family: 'Cormorant Garamond', serif; font-weight: 700; font-size: 23px; margin: 14px 0 4px; }
+  .qcard { display: block; width: 100%; text-align: left; border: 1.5px solid var(--line); background: #fff; color: var(--deep); border-radius: 20px; padding: 14px 16px; margin-bottom: 10px; font-family: Quicksand, sans-serif; }
+  .qcard:active { transform: scale(.98); background: var(--blush); }
+  .qcard b { display: block; font-size: 16px; }
+  .qcard span { display: block; font-size: 13px; color: var(--soft); margin-top: 2px; }
+  .qcard em { display: inline-block; margin-top: 8px; font-style: normal; font-size: 12px; font-weight: 700; color: var(--rose); background: var(--blush); border-radius: 99px; padding: 4px 10px; }
+  .dims, .bars { display: grid; gap: 8px; margin: 12px 0; text-align: left; }
+  .dim { display: grid; grid-template-columns: 80px 1fr 80px; gap: 8px; align-items: center; font-size: 12px; font-weight: 700; color: #C79AAE; }
+  .dim span:last-child { text-align: right; } .dim .on { color: var(--deep); }
+  .dbar { display: block; height: 8px; border-radius: 99px; background: #f3e4ea; overflow: hidden; }
+  .dbar i { display: block; height: 100%; background: linear-gradient(90deg, var(--pink), var(--rose)); }
+  .brow { display: grid; grid-template-columns: 118px 1fr 38px; gap: 8px; align-items: center; font-size: 12px; font-weight: 700; }
+  .brow b { text-align: right; color: var(--soft); }
+  .bmhud { display: flex; gap: 10px; align-items: center; background: #ffffffd9; border: 1.5px solid var(--line); border-radius: 20px; padding: 10px 14px; margin-bottom: 10px; }
+  .bmhud div { flex: 1; text-align: center; } .bmhud span { display: block; font-size: 12px; font-weight: 700; color: var(--soft); } .bmhud b { font-size: 20px; }
+  .bmwrap { position: relative; }
+  .bmgrid { display: grid; gap: 4px; background: #ffffffb0; border: 1.5px solid var(--line); border-radius: 22px; padding: 8px; touch-action: none; }
+  .gem { aspect-ratio: 1; border: 0; border-radius: 12px; background: #FFF7FA; padding: 3px; display: grid; place-items: center; transition: transform .15s; }
+  .gem svg { width: 100%; height: 100%; }
+  .gem.sel { background: var(--blush); box-shadow: 0 0 0 3px var(--rose); transform: scale(1.06); }
+  .gem.pop { animation: gpop .26s ease-in forwards; }
+  @keyframes gpop { 50% { transform: scale(1.25); } 100% { transform: scale(0); opacity: 0; } }
+  .bmover[hidden] { display: none; }
+  .bmover { position: absolute; inset: 0; display: grid; place-items: center; background: #fff8fbcc; border-radius: 22px; }
+  .ovcard { text-align: center; padding: 20px; } .ovt { font-family: 'Great Vibes', cursive; font-weight: 400; font-size: 40px; color: var(--rose); display: block; }
+  .ovcard q { display: block; font-family: 'Cormorant Garamond', serif; font-weight: 700; font-size: 21px; margin: 8px 0 14px; }
+  .mini { flex: 1; background: var(--blush); border-radius: 16px; padding: 8px; } .mini span { display: block; font-size: 12px; color: var(--soft); font-weight: 700; } .mini b { font-size: 18px; }
+  .cupb { border: 1.5px solid var(--line); background: #fff; border-radius: 16px; padding: 6px 8px; display: grid; justify-items: center; font: 600 11px Quicksand, sans-serif; color: var(--soft); }
+  .cupb.on { box-shadow: 0 0 0 3px var(--rose); } .cupb:disabled { opacity: .55; }
+  .cafehud { display: flex; justify-content: space-between; font-weight: 700; font-size: 16px; background: #fff; border: 1.5px solid var(--line); border-radius: 99px; padding: 10px 18px; margin-bottom: 10px; color: var(--rose); }
+  .order { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; } .ordtxt { flex: 1; } .ordtxt b { display: block; } .ordtxt span { display: block; font-size: 14px; color: var(--soft); margin: 2px 0 6px; }
+  .cafemain { display: flex; gap: 10px; align-items: flex-start; } .cupwrap { flex: 0 0 90px; display: grid; place-items: center; padding-top: 18px; }
+  .ing { display: flex; flex-wrap: wrap; gap: 5px; }
+  .ing button { border: 1.5px solid var(--line); background: #fff; border-radius: 99px; padding: 6px 10px 6px 6px; font: 600 12px Quicksand, sans-serif; color: var(--deep); display: flex; align-items: center; gap: 5px; }
+  .ing button i { width: 14px; height: 14px; border-radius: 50%; border: 1px solid #0002; }
+  .ing button[aria-pressed=true] { background: var(--rose); color: #fff; border-color: var(--rose); }
+  .pots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
+  .pot { background: #ffffffd9; border: 1.5px solid var(--line); border-radius: 20px; padding: 6px 4px 8px; display: grid; justify-items: center; gap: 4px; }
+  .pot .pill { min-height: 34px; font-size: 12px; padding: 0 10px; }
+  .flist { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; margin-top: 8px; }
+  .fl { display: flex; align-items: center; gap: 6px; font-size: 12px; background: #faf4f6; border-radius: 12px; padding: 6px 8px; color: #C79AAE; } .fl span { width: 16px; height: 16px; border-radius: 50%; background: #eee; flex: none; border: 1px solid #0001; }
+  .fl.on { background: #fff; color: var(--deep); border: 1px solid var(--line); } .fl em { margin-left: auto; font-style: normal; font-size: 10px; color: var(--soft); }
+  .scwrap { position: relative; border-radius: 26px; overflow: hidden; border: 1.5px solid var(--line); box-shadow: 0 10px 28px #c2577f1f; aspect-ratio: 5 / 3; background: #fff; }
+  .scunder { position: absolute; inset: 0; display: grid; place-items: center; align-content: center; gap: 8px; text-align: center; padding: 18px; background: linear-gradient(160deg, #FFF6F8, #F3EAFB); }
+  .scunder p { font-family: 'Cormorant Garamond', serif; font-weight: 700; font-size: 24px; margin: 0; line-height: 1.2; }
+  #sc-canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+  .sclog { display: flex; gap: 8px; align-items: baseline; border-top: 1px dashed var(--line); padding: 8px 0; font-size: 14px; } .sclog span { font-weight: 700; color: var(--soft); flex: none; width: 40px; } .sclog p { margin: 0; flex: 1; } .sclog em { font-style: normal; color: var(--rose); }
+  .toast { position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom)); transform: translateX(-50%) translateY(20px); background: var(--rose); color: #fff; font-weight: 700; padding: 12px 20px; border-radius: 99px; opacity: 0; transition: .3s; pointer-events: none; z-index: 9; text-align: center; max-width: 90vw; }
+  .toast.on { opacity: 1; transform: translateX(-50%); }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <!-- HUB -->
+  <section class="view" id="v-hub">
+    <svg class="bow" width="48" height="34" viewBox="0 0 40 28" aria-hidden="true"><path d="M20 12C12 2 2 2 3 10c1 7 9 6 17 3z" fill="#F9C6D5" stroke="#E58AA8" stroke-width="1.2"/><path d="M20 12c8-10 18-10 17-2-1 7-9 6-17 3z" fill="#F9C6D5" stroke="#E58AA8" stroke-width="1.2"/><path d="M18.5 14 12 26l4-1.5 3 2.5 1-12z" fill="#F9C6D5" stroke="#E58AA8" stroke-width="1.2"/><path d="M21.5 14 28 26l-4-1.5-3 2.5 1-12z" fill="#F9C6D5" stroke="#E58AA8" stroke-width="1.2"/><ellipse cx="20" cy="13" rx="3.4" ry="3.1" fill="#EE9AB5"/></svg>
+    <h1>Soft Life Arcade</h1>
+    <p class="sub">little games for your soft era</p>
+    <a class="card game" href="#bm"><span class="ic" id="ic-bm"></span><div><b>Bow Match</b><span>Match bows, pearls and hearts</span></div><em>›</em></a>
+    <a class="card game" href="#cafe"><span class="ic" id="ic-cafe"></span><div><b>Soft Café</b><span>Serve cute drinks in 60 seconds</span></div><em>›</em></a>
+    <a class="card game" href="#garden"><span class="ic" id="ic-garden"></span><div><b>Bloom Garden</b><span>Grow flowers as you show up</span></div><em>›</em></a>
+    <a class="card game" href="#scratch"><span class="ic" id="ic-scratch"></span><div><b>Daily Scratch Card</b><span>One little surprise a day</span></div><em>›</em></a>
+    <a class="card game" href="#room"><span class="ic" id="ic-room"></span><div><b>Decorate Your Room</b><span>Design your dream cozy corner</span></div><em>›</em></a>
+    <a class="card game" href="#board"><span class="ic" id="ic-board"></span><div><b>Build Your Dream Life</b><span>Make your vision board</span></div><em>›</em></a>
+    <a class="card game" href="#quiz"><span class="ic" id="ic-quiz"></span><div><b>Know Yourself</b><span>5 fun quizzes about you</span></div><em>›</em></a>
+    <div class="card" id="rewards" style="margin-bottom:6px"></div>
+    <p class="foot">Everything saves on your phone only ♡<br>Track your real soft life in <a href="https://naysmne.github.io/softlifediary/" target="_blank" rel="noopener">Soft Life Diary</a></p>
+  </section>
+
+  <!-- ROOM -->
+  <section class="view" id="v-room" hidden>
+    <a class="back" href="#">‹ Arcade</a>
+    <h2>Decorate Your Room</h2>
+    <p class="sub" style="margin-bottom:12px">tap to add, drag to move</p>
+    <div class="stage" id="room-stage"></div>
+    <div class="tools" id="room-tools"></div>
+    <p class="hint" id="room-hint"></p>
+    <div class="card" style="margin-top:12px">
+      <div class="tabs" id="room-tabs" role="group" aria-label="Item categories"></div>
+      <div class="lib" id="room-lib"></div>
+      <span class="label">Wall</span><div class="row" id="room-wall" style="justify-content:flex-start;margin:0"></div>
+      <span class="label">Floor</span><div class="row" id="room-floor" style="justify-content:flex-start;margin:0"></div>
+    </div>
+    <div class="row"><button class="pill solid" type="button" data-save="room">Save picture</button><button class="pill" type="button" data-clear="room">Start over</button></div>
+  </section>
+
+  <!-- BOARD -->
+  <section class="view" id="v-board" hidden>
+    <a class="back" href="#">‹ Arcade</a>
+    <h2>Build Your Dream Life</h2>
+    <p class="sub" style="margin-bottom:12px">see it, believe it, become her</p>
+    <div class="stage" id="board-stage"></div>
+    <div class="tools" id="board-tools"></div>
+    <p class="hint" id="board-hint"></p>
+    <div class="card" style="margin-top:12px">
+      <div class="row" style="margin:0">
+        <button class="pill solid" type="button" id="b-note">+ Note</button>
+        <button class="pill solid" type="button" id="b-photo">+ Photo</button>
+        <button class="pill solid" type="button" id="b-word">+ Word</button>
+        <input type="file" id="b-file" accept="image/*" hidden>
+      </div>
+      <div id="b-input"></div>
+      <span class="label">Ideas to put on your board</span>
+      <div class="ideas" id="b-ideas"></div>
+      <span class="label">Stickers</span>
+      <div class="lib" id="board-lib"></div>
+      <span class="label">Background</span><div class="row" id="board-bg" style="justify-content:flex-start;margin:0"></div>
+    </div>
+    <div class="row"><button class="pill solid" type="button" data-save="board">Save as wallpaper</button><button class="pill" type="button" data-clear="board">Start over</button></div>
+  </section>
+
+  <!-- BOW MATCH -->
+  <section class="view" id="v-bm" hidden>
+    <a class="back" href="#">‹ Arcade</a>
+    <h2>Bow Match</h2>
+    <p class="sub" style="margin-bottom:12px">tap two pieces to swap, match three or more</p>
+    <div class="bmhud" id="bm-hud"></div>
+    <div class="bmwrap"><div class="bmgrid" id="bm-grid" role="grid" aria-label="Bow Match board"></div><div class="bmover" id="bm-over" hidden></div></div>
+  </section>
+  <!-- CAFE -->
+  <section class="view" id="v-cafe" hidden>
+    <a class="back" href="#">‹ Arcade</a>
+    <h2>Soft Café</h2>
+    <p class="sub" style="margin-bottom:12px">little drinks, made with love</p>
+    <div id="cafe"></div>
+  </section>
+  <!-- GARDEN -->
+  <section class="view" id="v-garden" hidden>
+    <a class="back" href="#">‹ Arcade</a>
+    <h2>Bloom Garden</h2>
+    <p class="sub" style="margin-bottom:12px">you grow, they grow</p>
+    <div id="garden"></div>
+  </section>
+  <!-- SCRATCH -->
+  <section class="view" id="v-scratch" hidden>
+    <a class="back" href="#">‹ Arcade</a>
+    <h2>Daily Scratch Card</h2>
+    <p class="sub" style="margin-bottom:12px">a little surprise, just for today</p>
+    <div id="scratch"></div>
+  </section>
+  <!-- QUIZ -->
+  <section class="view" id="v-quiz" hidden>
+    <a class="back" href="#">‹ Arcade</a>
+    <h2>Know Yourself</h2>
+    <p class="sub" style="margin-bottom:10px">little quizzes, soft truths</p>
+    <div class="card" id="quiz"></div>
+  </section>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+{
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const store = { get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } } };
+let toastT = 0; function toast(m) { const t = $('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 2200); }
+const uid = () => Math.random().toString(36).slice(2, 9);
+const TODAY = (() => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); })();
+const S = '#B94F78', P = '#F6A9C2', L = '#FDE1EA', W = '#FFFFFF', SW = 'stroke="' + S + '" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"';
+
+/* ---------- Item art (drawn around 0,0) ---------- */
+const ROOM = [
+  { id: 'bed', cat: 'Furniture', label: 'Bed', w: 190, h: 120, svg: `<rect x="-82" y="-62" width="164" height="70" rx="34" fill="${P}" ${SW}/><rect x="-95" y="-6" width="190" height="38" rx="12" fill="${W}" ${SW}/><rect x="-95" y="8" width="190" height="34" rx="12" fill="${L}" ${SW}/><ellipse cx="-42" cy="-10" rx="32" ry="13" fill="${W}" ${SW}/><ellipse cx="42" cy="-10" rx="32" ry="13" fill="${W}" ${SW}/><path d="M-60 22 q10 -6 20 0 t20 0 t20 0 t20 0 t20 0 t20 0" fill="none" ${SW} opacity=".4"/><rect x="-88" y="40" width="10" height="16" rx="3" fill="${P}" ${SW}/><rect x="78" y="40" width="10" height="16" rx="3" fill="${P}" ${SW}/>` },
+  { id: 'sofa', cat: 'Furniture', label: 'Sofa', w: 170, h: 96, svg: `<rect x="-70" y="-46" width="140" height="56" rx="24" fill="${P}" ${SW}/><rect x="-85" y="-14" width="34" height="58" rx="16" fill="${P}" ${SW}/><rect x="51" y="-14" width="34" height="58" rx="16" fill="${P}" ${SW}/><rect x="-55" y="4" width="110" height="34" rx="12" fill="${L}" ${SW}/><line x1="0" y1="6" x2="0" y2="36" ${SW} opacity=".5"/><ellipse cx="-30" cy="-18" rx="18" ry="14" fill="${W}" ${SW}/><rect x="-74" y="42" width="8" height="10" rx="2" fill="${S}"/><rect x="66" y="42" width="8" height="10" rx="2" fill="${S}"/>` },
+  { id: 'desk', cat: 'Furniture', label: 'Desk', w: 150, h: 96, svg: `<rect x="-75" y="-36" width="150" height="14" rx="5" fill="${W}" ${SW}/><rect x="25" y="-22" width="44" height="66" rx="6" fill="${W}" ${SW}/><line x1="25" y1="0" x2="69" y2="0" ${SW}/><line x1="25" y1="22" x2="69" y2="22" ${SW}/><circle cx="47" cy="-11" r="2.5" fill="${S}"/><circle cx="47" cy="11" r="2.5" fill="${S}"/><circle cx="47" cy="33" r="2.5" fill="${S}"/><rect x="-68" y="-22" width="8" height="66" rx="3" fill="${W}" ${SW}/>` },
+  { id: 'vanity', cat: 'Furniture', label: 'Vanity', w: 130, h: 160, svg: `<ellipse cx="0" cy="-48" rx="40" ry="32" fill="#EAF4FB" ${SW}/><path d="M-22 -60 l14 -12 M-14 -48 l20 -18" stroke="#fff" stroke-width="4" stroke-linecap="round"/><rect x="-62" y="-12" width="124" height="16" rx="6" fill="${P}" ${SW}/><rect x="-56" y="4" width="112" height="30" rx="6" fill="${W}" ${SW}/><line x1="0" y1="4" x2="0" y2="34" ${SW}/><rect x="-52" y="34" width="8" height="44" rx="3" fill="${P}" ${SW}/><rect x="44" y="34" width="8" height="44" rx="3" fill="${P}" ${SW}/><circle cx="-34" cy="-20" r="5" fill="${L}" ${SW}/><rect x="28" y="-30" width="8" height="18" rx="2" fill="#F39BBB" ${SW}/>` },
+  { id: 'chair', cat: 'Furniture', label: 'Chair', w: 70, h: 110, svg: `<rect x="-26" y="-55" width="52" height="56" rx="24" fill="${P}" ${SW}/><rect x="-32" y="-4" width="64" height="18" rx="8" fill="${L}" ${SW}/><line x1="-24" y1="14" x2="-28" y2="52" ${SW}/><line x1="24" y1="14" x2="28" y2="52" ${SW}/>` },
+  { id: 'rug', cat: 'Furniture', label: 'Rug', w: 200, h: 56, svg: `<ellipse cx="0" cy="0" rx="100" ry="28" fill="${L}" ${SW}/><ellipse cx="0" cy="0" rx="76" ry="19" fill="none" stroke="${P}" stroke-width="5"/><ellipse cx="0" cy="0" rx="48" ry="11" fill="${W}" opacity=".8"/>` },
+  { id: 'shelf', cat: 'Furniture', label: 'Shelf', w: 130, h: 70, svg: `<rect x="-62" y="12" width="124" height="10" rx="4" fill="${W}" ${SW}/><rect x="-50" y="-30" width="12" height="42" rx="2" fill="${P}" ${SW}/><rect x="-36" y="-24" width="12" height="36" rx="2" fill="#C9B6F2" ${SW}/><rect x="-22" y="-28" width="12" height="40" rx="2" fill="${L}" ${SW}/><path d="M6 12 l8 -30 l10 3 l-8 27z" fill="#F7D488" ${SW}/><path d="M38 12 a12 12 0 0 1 24 0z" fill="#B8DDB0" ${SW}/><rect x="40" y="2" width="20" height="10" rx="3" fill="${P}" ${SW}/>` },
+  { id: 'window', cat: 'Furniture', label: 'Window', w: 150, h: 150, svg: `<rect x="-55" y="-62" width="110" height="120" rx="50" fill="#DDEEFB" ${SW}/><circle cx="18" cy="-24" r="14" fill="#FFF3C4"/><path d="M-40 30 q15 -12 30 0 q15 -12 30 0" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/><line x1="0" y1="-62" x2="0" y2="58" ${SW}/><line x1="-55" y1="0" x2="55" y2="0" ${SW}/><path d="M-72 -70 q12 70 -2 140 h26 q-14 -70 0 -140z" fill="${P}" ${SW}/><path d="M72 -70 q-12 70 2 140 h-26 q14 -70 0 -140z" fill="${P}" ${SW}/><rect x="-78" y="-76" width="156" height="10" rx="5" fill="${W}" ${SW}/>` },
+  { id: 'plant', cat: 'Decor', label: 'Plant', w: 70, h: 110, svg: `<path d="M0 10 C-30 -10 -34 -40 -22 -52 C-8 -40 -4 -20 0 10z" fill="#A9D8A0" ${SW}/><path d="M0 10 C30 -14 36 -44 22 -56 C8 -44 4 -20 0 10z" fill="#B8E2AE" ${SW}/><path d="M0 10 C-6 -20 -2 -46 6 -60 C12 -40 8 -16 0 10z" fill="#9CCF93" ${SW}/><path d="M-24 8 h48 l-6 46 h-36z" fill="${P}" ${SW}/><rect x="-28" y="4" width="56" height="12" rx="4" fill="${L}" ${SW}/>` },
+  { id: 'lamp', cat: 'Decor', label: 'Lamp', w: 70, h: 160, svg: `<path d="M-30 -40 l10 -36 h40 l10 36z" fill="${L}" ${SW}/><line x1="0" y1="-40" x2="0" y2="68" ${SW}/><ellipse cx="0" cy="72" rx="22" ry="6" fill="${P}" ${SW}/><circle cx="0" cy="-34" r="40" fill="#FFF3C4" opacity=".35"/>` },
+  { id: 'mirror', cat: 'Decor', label: 'Mirror', w: 80, h: 150, svg: `<path d="M-36 70 V-34 a36 36 0 0 1 72 0 V70z" fill="#FCE8C8" ${SW}/><path d="M-28 64 V-32 a28 28 0 0 1 56 0 V64z" fill="#EAF4FB" ${SW}/><path d="M-14 -30 l14 -14 M-14 -12 l26 -26" stroke="#fff" stroke-width="4" stroke-linecap="round"/>` },
+  { id: 'frame', cat: 'Decor', label: 'Frame', w: 74, h: 84, svg: `<rect x="-34" y="-40" width="68" height="80" rx="6" fill="#FCE8C8" ${SW}/><rect x="-25" y="-31" width="50" height="62" rx="3" fill="${W}" ${SW}/><path d="M0 14 C-14 4 -16 -8 -8 -12 C-3 -14 0 -10 0 -8 C0 -10 3 -14 8 -12 C16 -8 14 4 0 14z" fill="#F39BBB"/>` },
+  { id: 'lights', cat: 'Decor', label: 'Fairy lights', w: 220, h: 50, svg: `<path d="M-108 -16 Q-54 22 0 -6 Q54 22 108 -16" fill="none" stroke="${S}" stroke-width="2"/>` + [-90, -66, -40, -14, 12, 38, 64, 90].map((x, i) => `<circle cx="${x}" cy="${Math.round(-6 + Math.sin((x + 108) / 216 * Math.PI * 2) * -10 + 8)}" r="7" fill="${['#FFE08A', '#F6A9C2', '#C9E7F5', '#FFE08A'][i % 4]}" stroke="#fff" stroke-width="2"/>`).join('') },
+  { id: 'wallbow', cat: 'Decor', label: 'Big bow', w: 120, h: 96, svg: `<path d="M0 -6 C-26 -46 -62 -46 -58 -14 C-54 12 -24 10 0 4z" fill="${P}" ${SW}/><path d="M0 -6 C26 -46 62 -46 58 -14 C54 12 24 10 0 4z" fill="${P}" ${SW}/><path d="M-6 4 L-30 46 L-16 40 L-8 50 L2 6z" fill="${P}" ${SW}/><path d="M6 4 L30 46 L16 40 L8 50 L-2 6z" fill="${P}" ${SW}/><ellipse cx="0" cy="-2" rx="12" ry="11" fill="#EE8AAE" ${SW}/>` },
+  { id: 'clock', cat: 'Decor', label: 'Clock', w: 70, h: 70, svg: `<circle r="32" fill="${W}" ${SW}/><circle r="25" fill="${L}"/><line x1="0" y1="0" x2="0" y2="-16" ${SW}/><line x1="0" y1="0" x2="12" y2="4" ${SW}/><circle r="3" fill="${S}"/>` },
+  { id: 'curtain', cat: 'Decor', label: 'Canopy', w: 170, h: 170, svg: `<path d="M0 -80 C-40 -60 -70 -10 -80 80 h30 C-40 10 -20 -50 0 -80z" fill="${L}" ${SW}/><path d="M0 -80 C40 -60 70 -10 80 80 h-30 C40 10 20 -50 0 -80z" fill="${L}" ${SW}/><circle cx="0" cy="-80" r="8" fill="${P}" ${SW}/>` },
+  { id: 'teddy', cat: 'Cute', label: 'Teddy', w: 76, h: 86, svg: `<circle cx="-22" cy="-30" r="11" fill="#E8C3A5" ${SW}/><circle cx="22" cy="-30" r="11" fill="#E8C3A5" ${SW}/><ellipse cx="0" cy="24" rx="28" ry="24" fill="#E8C3A5" ${SW}/><circle cx="0" cy="-14" r="24" fill="#E8C3A5" ${SW}/><ellipse cx="0" cy="-6" rx="9" ry="7" fill="#F6E3D3"/><circle cx="-8" cy="-18" r="2.6" fill="${S}"/><circle cx="8" cy="-18" r="2.6" fill="${S}"/><path d="M-12 6 c6 -8 18 -8 24 0 c-6 8 -18 8 -24 0z" fill="${P}" ${SW}/>` },
+  { id: 'cat', cat: 'Cute', label: 'Kitty', w: 70, h: 84, svg: `<path d="M-24 -26 l4 -18 l12 12z" fill="${W}" ${SW}/><path d="M24 -26 l-4 -18 l-12 12z" fill="${W}" ${SW}/><ellipse cx="0" cy="22" rx="26" ry="24" fill="${W}" ${SW}/><circle cx="0" cy="-16" r="22" fill="${W}" ${SW}/><circle cx="-8" cy="-18" r="2.6" fill="${S}"/><circle cx="8" cy="-18" r="2.6" fill="${S}"/><path d="M-3 -10 l3 3 l3 -3" fill="none" ${SW}/><circle cx="-14" cy="-9" r="4" fill="${L}"/><circle cx="14" cy="-9" r="4" fill="${L}"/><path d="M24 34 q22 -4 14 -28" fill="none" ${SW}/>` },
+  { id: 'candle', cat: 'Cute', label: 'Candle', w: 46, h: 76, svg: `<rect x="-16" y="-10" width="32" height="44" rx="6" fill="${L}" ${SW}/><line x1="0" y1="-10" x2="0" y2="-18" ${SW}/><path d="M0 -36 C-8 -26 -6 -18 0 -18 C6 -18 8 -26 0 -36z" fill="#FFD27A" ${SW}/><circle cx="0" cy="-24" r="16" fill="#FFF3C4" opacity=".4"/>` },
+  { id: 'flowers', cat: 'Cute', label: 'Flowers', w: 70, h: 104, svg: `<line x1="-10" y1="0" x2="-16" y2="-40" ${SW}/><line x1="0" y1="0" x2="2" y2="-48" ${SW}/><line x1="10" y1="0" x2="18" y2="-38" ${SW}/>` + [[-16, -44, '#F39BBB'], [2, -52, '#F6A9C2'], [18, -42, '#C9B6F2']].map(([x, y, c]) => `<path d="M${x - 9} ${y} q0 -12 9 -12 q9 0 9 12 q-9 8 -18 0z" fill="${c}" ${SW}/>`).join('') + `<path d="M-20 0 h40 l-6 46 h-28z" fill="#EAF4FB" ${SW}/>` },
+  { id: 'books', cat: 'Cute', label: 'Books', w: 80, h: 60, svg: `<rect x="-36" y="8" width="72" height="16" rx="3" fill="${P}" ${SW}/><rect x="-30" y="-8" width="62" height="16" rx="3" fill="#C9B6F2" ${SW}/><rect x="-34" y="-24" width="66" height="16" rx="3" fill="${L}" ${SW}/><path d="M-6 -24 C-12 -34 -4 -40 0 -32 C4 -40 12 -34 6 -24" fill="#F39BBB"/>` },
+  { id: 'laptop', cat: 'Cute', label: 'Laptop', w: 90, h: 64, svg: `<rect x="-32" y="-30" width="64" height="42" rx="5" fill="${W}" ${SW}/><rect x="-26" y="-24" width="52" height="30" rx="2" fill="${L}"/><path d="M-6 -10 c-5 -4 -5 -9 -1 -10 c2 0 3 2 3 3 c0 -1 1 -3 3 -3 c4 1 4 6 -1 10z" fill="#F39BBB"/><path d="M-42 12 h84 l-6 10 h-72z" fill="${P}" ${SW}/>` },
+  { id: 'tea', cat: 'Cute', label: 'Tea', w: 60, h: 48, svg: `<path d="M-22 -10 h36 v12 a18 18 0 0 1 -36 0z" fill="${W}" ${SW}/><path d="M14 -6 a9 9 0 0 1 0 16" fill="none" ${SW}/><ellipse cx="-4" cy="22" rx="28" ry="5" fill="${P}" ${SW}/><path d="M-10 -16 q-4 -6 0 -12 M0 -16 q-4 -6 0 -12" fill="none" stroke="${P}" stroke-width="2.5" stroke-linecap="round"/>` },
+  { id: 'aquarium', cat: 'Cute', label: 'Aquarium', w: 110, h: 96, svg: `<rect x="-50" y="-40" width="100" height="66" rx="12" fill="#DDF1FB" ${SW}/><path d="M-48 -22 q12 -6 24 0 t24 0 t24 0 t24 0" fill="none" stroke="#fff" stroke-width="3"/><path d="M-14 2 q10 -12 22 0 q-12 12 -22 0z M8 2 l8 -7 v14z" fill="#F39BBB" ${SW}/><circle cx="-4" cy="-1" r="1.8" fill="${S}"/><circle cx="26" cy="-14" r="4" fill="#fff" ${SW}/><circle cx="32" cy="-26" r="3" fill="#fff" ${SW}/><path d="M-36 26 q4 -14 0 -22 M-28 26 q6 -10 2 -18" fill="none" stroke="#9CCF93" stroke-width="4" stroke-linecap="round"/><rect x="-56" y="26" width="112" height="14" rx="5" fill="${P}" ${SW}/>` },
+  { id: 'yogamat', cat: 'Cute', label: 'Yoga mat', w: 150, h: 44, svg: `<rect x="-70" y="-14" width="124" height="28" rx="6" fill="#C9B6F2" ${SW}/><rect x="50" y="-18" width="24" height="36" rx="12" fill="#B39DEA" ${SW}/><circle cx="62" cy="0" r="6" fill="none" ${SW}/>` },
+  { id: 'moonlamp', cat: 'Cute', label: 'Moon lamp', w: 70, h: 92, svg: `<circle cx="0" cy="-14" r="40" fill="#FFF3C4" opacity=".35"/><circle cx="0" cy="-14" r="26" fill="#FFF6D8" ${SW}/><circle cx="-8" cy="-20" r="5" fill="#F7E3A8"/><circle cx="9" cy="-6" r="3.5" fill="#F7E3A8"/><circle cx="6" cy="-26" r="2.5" fill="#F7E3A8"/><path d="M-4 12 h8 v14 h-8z" fill="${W}" ${SW}/><ellipse cx="0" cy="30" rx="20" ry="6" fill="${P}" ${SW}/>` },
+  { id: 'prayermat', cat: 'Cute', label: 'Floor cushion', w: 90, h: 56, svg: `<ellipse cx="0" cy="8" rx="42" ry="18" fill="${P}" ${SW}/><ellipse cx="0" cy="0" rx="40" ry="16" fill="${L}" ${SW}/><circle cx="0" cy="0" r="4" fill="${P}" ${SW}/><path d="M-30 -2 q30 10 60 0" fill="none" stroke="${P}" stroke-width="2" opacity=".7"/>` }
+];
+const STICK = [
+  { id: 'bow', label: 'Bow', w: 80, h: 64, svg: ROOM.find((x) => x.id === 'wallbow').svg, sc: 0.66 },
+  { id: 'heart', label: 'Heart', w: 64, h: 58, svg: `<path d="M0 26 C-30 4 -34 -18 -18 -24 C-8 -28 0 -20 0 -14 C0 -20 8 -28 18 -24 C34 -18 30 4 0 26z" fill="#F39BBB" ${SW}/>` },
+  { id: 'star', label: 'Star', w: 64, h: 62, svg: `<path d="M0 -28 L8 -9 L28 -8 L12 5 L18 25 L0 14 L-18 25 L-12 5 L-28 -8 L-8 -9z" fill="#FFE08A" ${SW}/>` },
+  { id: 'sparkle', label: 'Sparkle', w: 56, h: 56, svg: `<path d="M0 -26 Q3 -3 26 0 Q3 3 0 26 Q-3 3 -26 0 Q-3 -3 0 -26z" fill="#C9E7F5" ${SW}/>` },
+  { id: 'flower', label: 'Flower', w: 62, h: 62, svg: [0, 72, 144, 216, 288].map((a) => `<ellipse cx="0" cy="-15" rx="10" ry="15" transform="rotate(${a})" fill="${P}" ${SW}/>`).join('') + `<circle r="9" fill="#FFE08A" ${SW}/>` },
+  { id: 'moon', label: 'Moon', w: 58, h: 60, svg: `<path d="M8 -26 A26 26 0 1 0 22 16 A20 20 0 1 1 8 -26z" fill="#FFE08A" ${SW}/>` },
+  { id: 'plane', label: 'Travel', w: 70, h: 50, svg: `<path d="M-30 4 L28 -16 L10 20 L2 6z" fill="${W}" ${SW}/><path d="M2 6 L28 -16" ${SW}/><path d="M-26 18 q-6 6 -14 4" fill="none" stroke="${P}" stroke-width="3" stroke-dasharray="4 5" stroke-linecap="round"/>` },
+  { id: 'house', label: 'Home', w: 66, h: 62, svg: `<path d="M-26 -2 L0 -26 L26 -2 V26 H-26z" fill="${L}" ${SW}/><rect x="-7" y="8" width="14" height="18" rx="3" fill="${P}" ${SW}/><path d="M0 0 c-5 -4 -5 -9 -1 -10 c2 0 3 2 1 3 c0 -1 1 -3 3 -3 c4 1 4 6 -1 10z" fill="#F39BBB"/>` },
+  { id: 'money', label: 'Savings', w: 70, h: 56, svg: `<rect x="-32" y="-18" width="64" height="36" rx="6" fill="#CDE9C4" ${SW}/><circle r="10" fill="#fff" ${SW}/><text y="5" text-anchor="middle" font-family="Quicksand,sans-serif" font-weight="700" font-size="13" fill="${S}">RM</text>` },
+  { id: 'kaaba', label: 'World', w: 62, h: 62, svg: `<circle r="26" fill="#C9E7F5" ${SW}/><path d="M-14 -16 q8 2 10 10 q-6 6 -2 12 q8 0 6 10 M8 -22 q-2 10 8 12 q8 -2 10 6 M-24 6 q8 0 10 8" fill="none" stroke="#A9D8A0" stroke-width="6" stroke-linecap="round"/>` },
+  { id: 'ring', label: 'Love', w: 56, h: 62, svg: `<circle cy="8" r="18" fill="none" stroke="#F7D488" stroke-width="6"/><path d="M0 -26 l8 8 l-8 8 l-8 -8z" fill="#C9E7F5" ${SW}/>` },
+  { id: 'dumbbell', label: 'Health', w: 74, h: 40, svg: `<rect x="-20" y="-4" width="40" height="8" rx="3" fill="${W}" ${SW}/><rect x="-34" y="-14" width="14" height="28" rx="5" fill="${P}" ${SW}/><rect x="20" y="-14" width="14" height="28" rx="5" fill="${P}" ${SW}/>` }
+];
+
+/* ---------- Rewards from Soft Life Diary ---------- */
+const RULES = [
+  { id: 'show3', key: 'show', need: 3, label: 'Show up on 3 days', room: ['candle', 'tea'], stick: ['flower'] },
+  { id: 'show7', key: 'show', need: 7, label: 'Show up on 7 days', room: ['curtain', 'vanity'], stick: ['star'] },
+  { id: 'show14', key: 'show', need: 14, label: 'Show up on 14 days', room: ['mirror', 'frame'], stick: ['sparkle'] },
+  { id: 'water5', key: 'water', need: 5, label: 'Hit your water goal 5 times', room: ['aquarium'], stick: [] },
+  { id: 'move4', key: 'move', need: 4, label: 'Log 4 Fitness sessions', room: ['yogamat'], stick: ['dumbbell'] },
+  { id: 'sleep5', key: 'sleep', need: 5, label: 'Log your sleep 5 nights', room: ['moonlamp'], stick: ['moon'] },
+  { id: 'pages5', key: 'pages', need: 5, label: 'Write 5 diary pages', room: ['shelf', 'books'], stick: [] }
+];
+const KEYLABEL = { show: 'days', water: 'days', move: 'sessions', sleep: 'nights', pages: 'pages' };
+const diary = store.get('softlifediary:v1', null);
+const prog = { show: 0, water: 0, move: 0, sleep: 0, pages: 0 };
+if (diary) {
+  try {
+    const show = new Set();
+    Object.keys(diary.days || {}).forEach((k) => { if (Object.values((diary.days[k] || {}).done || {}).some(Boolean)) show.add(k); });
+    Object.keys(diary.journal || {}).forEach((k) => { if (diary.journal[k] && diary.journal[k].saved) { show.add(k); prog.pages++; } });
+    Object.keys((diary.settings || {}).checkin || {}).forEach((k) => show.add(k));
+    prog.show = show.size;
+    const w = diary.water || {}; const goal = w.goalMl || 2000;
+    prog.water = Object.keys(w.logs || {}).filter((k) => (w.logs[k] || []).reduce((a, x) => a + x, 0) >= goal).length;
+    prog.move = ((diary.move || {}).logs || []).length;
+    prog.sleep = Object.keys((diary.sleep || {}).logs || {}).length;
+  } catch (e) {}
+}
+const unlocked = new Set(store.get('arcade-unlocks', []));
+const fresh = RULES.filter((r) => !unlocked.has(r.id) && prog[r.key] >= r.need);
+fresh.forEach((r) => unlocked.add(r.id)); if (fresh.length) store.set('arcade-unlocks', [...unlocked]);
+function lockOf(id, kind) { return RULES.find((r) => (kind === 'room' ? r.room : r.stick).includes(id) && !unlocked.has(r.id)) || null; }
+const progText = (r) => Math.min(prog[r.key], r.need) + '/' + r.need + ' ' + KEYLABEL[r.key];
+function lockedTap(r) { toast('🔒 ' + r.label + ' in Soft Life Diary (' + progText(r) + ')'); }
+function renderRewards() {
+  const n = RULES.filter((r) => unlocked.has(r.id)).length;
+  $('rewards').innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:17px">\u2728 Rewards</b><span style="font-weight:700;color:var(--rose)">${n} of ${RULES.length} unlocked</span></div>` +
+    `<p style="margin:6px 0 10px;font-size:14px;color:var(--soft)">Small steps in Soft Life Diary unlock new treats here. Missed days never take anything away \u2661</p>` +
+    RULES.map((r) => { const ok = unlocked.has(r.id); const pct = Math.min(100, (prog[r.key] / r.need) * 100); const names = r.room.map((id) => ROOM.find((x) => x.id === id).label).concat(r.stick.map((id) => STICK.find((x) => x.id === id).label + ' sticker'));
+      return `<div class="rw${ok ? ' ok' : ''}"><span class="rwi" aria-hidden="true">${ok ? '\u2665' : '🔒'}</span><div style="flex:1;min-width:0"><b>${esc(r.label)}</b><span>${ok ? 'Unlocked: ' : ''}${esc(names.join(', '))}</span>${ok ? '' : `<i class="rwbar"><i style="width:${pct}%"></i></i>`}</div><em>${ok ? '' : progText(r)}</em></div>`; }).join('') +
+    (diary ? '' : `<p style="margin:10px 0 0;font-size:13px;color:var(--soft)">Open <a href="https://naysmne.github.io/softlifediary/" style="color:var(--rose);font-weight:700">Soft Life Diary</a> on this phone and your progress will show up here.</p>`);
+}
+
+/* ---------- Generic sticker editor ---------- */
+function makeEditor(cfg) {
+  const st = store.get(cfg.key, null) || cfg.fresh();
+  const ed = { st, sel: null, cfg };
+  const stage = $(cfg.stage);
+  const lookup = (it) => cfg.lib.find((x) => x.id === it.type);
+  function dims(it) {
+    if (it.type === 'note') return { w: 116, h: 116 };
+    if (it.type === 'word') return { w: Math.max(70, it.text.length * 10.5 + 34), h: 40 };
+    if (it.type === 'photo') return { w: it.pw, h: it.ph };
+    const l = lookup(it); return l ? { w: l.w, h: l.h } : { w: 60, h: 60 };
+  }
+  function wrapText(t, max) { const words = t.split(/\s+/); const lines = []; let cur = ''; words.forEach((w) => { if ((cur + ' ' + w).trim().length > max && cur) { lines.push(cur); cur = w; } else cur = (cur + ' ' + w).trim(); }); if (cur) lines.push(cur); return lines.slice(0, 5); }
+  function art(it) {
+    if (it.type === 'note') {
+      const lines = wrapText(it.text, 12); const y0 = -((lines.length - 1) * 17) / 2 + 5;
+      return `<rect x="-56" y="-54" width="116" height="116" rx="8" fill="#00000010"/><rect x="-58" y="-58" width="116" height="116" rx="8" fill="${it.color}" stroke="#00000018"/><rect x="-22" y="-66" width="44" height="16" rx="3" fill="#ffffffb0" transform="rotate(-4)"/>` +
+        lines.map((l, i) => `<text x="0" y="${y0 + i * 17}" text-anchor="middle" font-family="Quicksand,sans-serif" font-weight="700" font-size="15" fill="#7A3352">${esc(l)}</text>`).join('');
+    }
+    if (it.type === 'word') { const w = dims(it).w; return `<rect x="${-w / 2}" y="-20" width="${w}" height="40" rx="20" fill="${it.color || '#fff'}" ${SW}/><text x="0" y="6" text-anchor="middle" font-family="'Cormorant Garamond',Georgia,serif" font-style="italic" font-weight="700" font-size="20" fill="#7A3352">${esc(it.text)}</text>`; }
+    if (it.type === 'photo') { const w = it.pw, h = it.ph; return `<rect x="${-w / 2 - 8}" y="${-h / 2 - 8}" width="${w + 16}" height="${h + 34}" rx="4" fill="#fff" stroke="#00000014"/><image href="${it.src}" x="${-w / 2}" y="${-h / 2}" width="${w}" height="${h}" preserveAspectRatio="xMidYMid slice"/>`; }
+    const l = lookup(it); return l ? (l.sc ? `<g transform="scale(${l.sc})">${l.svg}</g>` : l.svg) : '';
+  }
+  const tf = (it) => `translate(${it.x.toFixed(1)} ${it.y.toFixed(1)}) rotate(${it.r || 0}) scale(${(it.f ? -1 : 1) * it.s} ${it.s})`;
+  function svgString(forExport) {
+    const items = ed.st.items.map((it) => `<g data-id="${it.id}" transform="${tf(it)}">${art(it)}${!forExport && ed.sel === it.id ? (() => { const d = dims(it); return `<rect class="selbox" x="${-d.w / 2 - 8}" y="${-d.h / 2 - 8}" width="${d.w + 16}" height="${d.h + 16}" rx="14" fill="none" stroke="${S}" stroke-width="${2 / it.s}" stroke-dasharray="${6 / it.s} ${5 / it.s}"/>`; })() : ''}</g>`).join('');
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${cfg.W} ${cfg.H}" width="${cfg.W}" height="${cfg.H}">${cfg.bg(ed.st)}${items}${forExport ? cfg.mark() : ''}</svg>`;
+  }
+  ed.render = function () { stage.innerHTML = svgString(false); renderTools(); };
+  ed.save = function () { if (!store.set(cfg.key, ed.st)) toast('Your phone storage is full. Try removing a photo.'); };
+  function renderTools() {
+    const t = $(cfg.tools); const it = ed.st.items.find((x) => x.id === ed.sel);
+    $(cfg.hint).textContent = it ? 'Drag to move. Tap empty space when done.' : cfg.hintText;
+    t.innerHTML = it ? [['smaller', '\u2212', 'Smaller'], ['bigger', '+', 'Bigger'], ['rotl', '\u21BA', 'Rotate left'], ['rotr', '\u21BB', 'Rotate right'], ['flip', '\u21C6', 'Flip'], ['front', 'Front', 'Bring to front'], ['back', 'Back', 'Send to back']].concat((it.type === 'note' || it.type === 'word') ? [['edit', 'Edit', 'Edit text']] : []).concat([['del', '\u2715', 'Delete']])
+      .map(([a, l, al]) => `<button type="button" data-act="${a}" aria-label="${al}">${l}</button>`).join('') : '';
+  }
+  ed.add = function (item) {
+    const sp = cfg.spread || [40, 40]; const it = Object.assign({ id: uid(), x: Math.max(60, Math.min(cfg.W - 60, cfg.W / 2 + (Math.random() - 0.5) * sp[0])), y: cfg.addY + (Math.random() - 0.5) * sp[1], s: 1, r: 0, f: false }, item);
+    ed.st.items.push(it); ed.sel = it.id; ed.save(); ed.render();
+  };
+  $(cfg.tools).addEventListener('click', (e) => {
+    const b = e.target.closest('[data-act]'); if (!b) return; const i = ed.st.items.findIndex((x) => x.id === ed.sel); if (i < 0) return; const it = ed.st.items[i];
+    const a = b.dataset.act;
+    if (a === 'smaller') it.s = Math.max(0.3, +(it.s - 0.12).toFixed(2));
+    else if (a === 'bigger') it.s = Math.min(3, +(it.s + 0.12).toFixed(2));
+    else if (a === 'rotl') it.r = (it.r || 0) - 10;
+    else if (a === 'rotr') it.r = (it.r || 0) + 10;
+    else if (a === 'flip') it.f = !it.f;
+    else if (a === 'front') { ed.st.items.splice(i, 1); ed.st.items.push(it); }
+    else if (a === 'back') { ed.st.items.splice(i, 1); ed.st.items.unshift(it); }
+    else if (a === 'del') { ed.st.items.splice(i, 1); ed.sel = null; }
+    else if (a === 'edit' && cfg.onEdit) { cfg.onEdit(it); return; }
+    ed.save(); ed.render();
+  });
+  let drag = null;
+  // let the page scroll when touching the background, but hold still while dragging an item
+  stage.addEventListener('touchstart', (e) => { if (e.target.closest && e.target.closest('[data-id]')) e.preventDefault(); }, { passive: false });
+  stage.addEventListener('touchmove', (e) => { if (drag) e.preventDefault(); }, { passive: false });
+  stage.addEventListener('pointerdown', (e) => {
+    const svg = stage.querySelector('svg'); const g = e.target.closest('[data-id]');
+    if (!g) { if (ed.sel) { ed.sel = null; ed.render(); } return; }
+    e.preventDefault(); const it = ed.st.items.find((x) => x.id === g.dataset.id);
+    const k = cfg.W / svg.getBoundingClientRect().width;
+    drag = { it, k, sx: e.clientX, sy: e.clientY, ox: it.x, oy: it.y, moved: false, pid: e.pointerId };
+    if (ed.sel !== it.id) {
+      ed.sel = it.id; stage.querySelectorAll('.selbox').forEach((r) => r.remove());
+      const d = dims(it); g.insertAdjacentHTML('beforeend', `<rect class="selbox" x="${-d.w / 2 - 8}" y="${-d.h / 2 - 8}" width="${d.w + 16}" height="${d.h + 16}" rx="14" fill="none" stroke="${S}" stroke-width="${2 / it.s}" stroke-dasharray="${6 / it.s} ${5 / it.s}"/>`);
+      renderTools();
+    }
+    stage.setPointerCapture(e.pointerId);
+  });
+  stage.addEventListener('pointermove', (e) => {
+    if (!drag || e.pointerId !== drag.pid) return;
+    const it = drag.it; it.x = Math.max(0, Math.min(cfg.W, drag.ox + (e.clientX - drag.sx) * drag.k)); it.y = Math.max(0, Math.min(cfg.H, drag.oy + (e.clientY - drag.sy) * drag.k)); drag.moved = true;
+    const g = stage.querySelector('[data-id="' + it.id + '"]'); if (g) g.setAttribute('transform', tf(it));
+  });
+  const end = () => { if (drag) { if (drag.moved) ed.save(); drag = null; } };
+  stage.addEventListener('pointerup', end); stage.addEventListener('pointercancel', end);
+  ed.exportPng = async function (name, outW) {
+    const sel = ed.sel; ed.sel = null; ed.render();
+    const svg = svgString(true); const scale = outW / cfg.W;
+    const img = new Image(); const url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
+    try {
+      await new Promise((ok, no) => { img.onload = ok; img.onerror = no; img.src = url; });
+      const c = document.createElement('canvas'); c.width = cfg.W * scale; c.height = cfg.H * scale;
+      const x = c.getContext('2d'); x.drawImage(img, 0, 0, c.width, c.height);
+      const blob = await new Promise((ok) => c.toBlob(ok, 'image/png'));
+      const file = new File([blob], name, { type: 'image/png' });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], title: 'Soft Life Arcade' }); } catch (e) {} }
+      else { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); toast('Saved to your downloads \u2661'); }
+    } catch (e) { toast('Couldn\u2019t save the picture here. Try a screenshot \u2661'); }
+    URL.revokeObjectURL(url); ed.sel = sel; ed.render();
+  };
+  ed.reset = function () { ed.st = cfg.fresh(); ed.sel = null; ed.save(); ed.render(); };
+  return ed;
+}
+function thumb(l) { return `<svg viewBox="${-l.w / 2 - 6} ${-l.h / 2 - 6} ${l.w + 12} ${l.h + 12}" aria-hidden="true">${l.sc ? `<g transform="scale(${l.sc})">${l.svg}</g>` : l.svg}</svg>`; }
+const mark = (W, H) => `<text x="${W / 2}" y="${H - 12}" text-anchor="middle" font-family="Quicksand,sans-serif" font-weight="700" font-size="10" fill="#B94F78" opacity=".7">made with Soft Life Arcade \u2661</text>`;
+
+/* ---------- Room ---------- */
+const WALLS = ['#F9DDE5', '#EFE3FA', '#FFF4E6', '#E4F0E2', '#E2EEF9', '#FFFFFF'];
+const FLOORS = [['wood', '#E8C3A5'], ['pink', '#F4C2D2'], ['cream', '#F3E6D6'], ['grey', '#DCD6DE']];
+const room = makeEditor({
+  key: 'arcade-room', stage: 'room-stage', tools: 'room-tools', hint: 'room-hint', hintText: 'Tap an item below to add it to your room.',
+  W: 360, H: 480, addY: 250, spread: [160, 120], lib: ROOM, mark: () => mark(360, 480),
+  fresh: () => ({ wall: '#F9DDE5', floor: 'wood', items: [
+    { id: uid(), type: 'window', x: 250, y: 130, s: 0.8, r: 0, f: false }, { id: uid(), type: 'lights', x: 180, y: 36, s: 1.4, r: 0, f: false },
+    { id: uid(), type: 'rug', x: 180, y: 420, s: 1.2, r: 0, f: false }, { id: uid(), type: 'bed', x: 130, y: 330, s: 1, r: 0, f: false },
+    { id: uid(), type: 'plant', x: 310, y: 330, s: 0.9, r: 0, f: false }, { id: uid(), type: 'teddy', x: 105, y: 290, s: 0.55, r: -6, f: false }] }),
+  bg: (st) => {
+    const fc = (FLOORS.find((f) => f[0] === st.floor) || FLOORS[0])[1]; let lines = '';
+    for (let i = 1; i < 6; i++) lines += `<line x1="0" y1="${340 + i * 24}" x2="360" y2="${340 + i * 24}" stroke="#00000014" stroke-width="1.5"/>`;
+    for (let i = 0; i < 9; i++) lines += `<line x1="${(i * 53 + (i % 2) * 20) % 360}" y1="${340 + (i % 5) * 24}" x2="${(i * 53 + (i % 2) * 20) % 360}" y2="${364 + (i % 5) * 24}" stroke="#00000012" stroke-width="1.5"/>`;
+    return `<rect width="360" height="340" fill="${st.wall}"/><g opacity=".22">${Array.from({ length: 30 }, (_, i) => `<circle cx="${(i * 47) % 360 + 12}" cy="${Math.floor(i / 7.5) * 80 + 30 + (i % 2) * 40}" r="3" fill="#fff"/>`).join('')}</g><rect y="340" width="360" height="140" fill="${fc}"/>${lines}<rect y="332" width="360" height="12" fill="#fff" opacity=".85"/>`;
+  }
+});
+let roomCat = 'Furniture';
+function renderRoomLib() {
+  const cats = ['Furniture', 'Decor', 'Cute'];
+  $('room-tabs').innerHTML = cats.map((c) => `<button type="button" class="tab" data-cat="${c}" aria-pressed="${c === roomCat}">${c}</button>`).join('');
+  $('room-lib').innerHTML = ROOM.filter((x) => x.cat === roomCat).map((l) => { const lk = lockOf(l.id, 'room'); return lk ? `<button type="button" class="locked" data-lock="${lk.id}" aria-label="Locked: ${esc(l.label)}. ${esc(lk.label)}">${thumb(l)}${l.label}<span class="lk" aria-hidden="true">🔒</span></button>` : `<button type="button" data-add="${l.id}" aria-label="Add ${l.label}">${thumb(l)}${l.label}${fresh.some((r) => r.room.includes(l.id)) ? '<span class="nw" aria-hidden="true">new</span>' : ''}</button>`; }).join('');
+  $('room-wall').innerHTML = WALLS.map((c) => `<button type="button" class="sw" data-wall="${c}" style="background:${c}" aria-label="Wall colour" aria-pressed="${room.st.wall === c}"></button>`).join('');
+  $('room-floor').innerHTML = FLOORS.map(([n, c]) => `<button type="button" class="sw" data-floor="${n}" style="background:${c}" aria-label="${n} floor" aria-pressed="${room.st.floor === n}"></button>`).join('');
+}
+$('v-room').addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.lock) { lockedTap(RULES.find((r) => r.id === b.dataset.lock)); return; }
+  if (b.dataset.cat) { roomCat = b.dataset.cat; renderRoomLib(); }
+  else if (b.dataset.add) { const l = ROOM.find((x) => x.id === b.dataset.add); room.add({ type: l.id, s: l.w > 160 ? 0.9 : 1 }); }
+  else if (b.dataset.wall) { room.st.wall = b.dataset.wall; room.save(); room.render(); renderRoomLib(); }
+  else if (b.dataset.floor) { room.st.floor = b.dataset.floor; room.save(); room.render(); renderRoomLib(); }
+  else if (b.dataset.save === 'room') room.exportPng('my-soft-room.png', 1080);
+  else if (b.dataset.clear === 'room') { if (b.dataset.sure) { room.reset(); renderRoomLib(); b.textContent = 'Start over'; delete b.dataset.sure; } else { b.dataset.sure = '1'; b.textContent = 'Tap again to clear'; setTimeout(() => { b.textContent = 'Start over'; delete b.dataset.sure; }, 2500); } }
+});
+
+/* ---------- Vision board ---------- */
+const BGS = ['#FFF6F4', '#FCE4EC', '#EFE6FB', '#E9F3EA', '#E6EEFB', '#F5EBDD'];
+const NOTE_COLORS = ['#FFE3EC', '#FFF3C4', '#E9DEFB', '#DFF1DA', '#DDEEFB'];
+const IDEAS = ['Trip with my family', 'RM10k saved', 'Debt free', 'Read 24 books', 'My own business', 'Daily quiet time', 'Travel to Japan', 'Healthy & strong', 'A cozy home', 'Learn to cook', 'Start my side income', 'Peace over drama', 'Glow up skin', 'Get my license', 'Run my first 5k', 'Soft mornings'];
+const WORDS = ['2027', 'becoming her', 'soft life', 'grateful', 'glow up', 'dream big', 'peace', 'abundance', 'that girl', 'healed', 'blessed', 'in my era'];
+let board;
+board = makeEditor({
+  key: 'arcade-board', stage: 'board-stage', tools: 'board-tools', hint: 'board-hint', hintText: 'Add notes, photos, words and stickers.',
+  W: 360, H: 640, addY: 360, spread: [230, 380], lib: STICK, mark: () => mark(360, 640),
+  fresh: () => ({ bg: '#FFF6F4', items: [
+    { id: uid(), type: 'word', text: 'my 2027 vision', color: '#FFFFFF', x: 180, y: 70, s: 1.2, r: -3, f: false },
+    { id: uid(), type: 'bow', x: 300, y: 110, s: 0.9, r: 12, f: false }, { id: uid(), type: 'sparkle', x: 50, y: 120, s: 0.8, r: 0, f: false }] }),
+  bg: (st) => `<rect width="360" height="640" fill="${st.bg}"/><g opacity=".5">${Array.from({ length: 16 }, (_, i) => `<line x1="0" y1="${i * 40 + 20}" x2="360" y2="${i * 40 + 20}" stroke="#fff" stroke-width="1.5"/>`).join('')}</g>`,
+  onEdit: (it) => openInput(it.type, it)
+});
+let inputMode = null; let noteColor = NOTE_COLORS[0];
+function openInput(mode, editing) {
+  inputMode = { mode, editing }; const isNote = mode === 'note';
+  $('b-input').innerHTML = `<div class="inrow"><label for="b-text" style="position:absolute;left:-9999px">${isNote ? 'Write your dream' : 'Word or phrase'}</label><input id="b-text" maxlength="${isNote ? 60 : 24}" placeholder="${isNote ? 'My dream is\u2026' : 'A word for your year'}" value="${editing ? esc(editing.text) : ''}"><button type="button" class="pill solid" id="b-ok">${editing ? 'Update' : 'Add'}</button></div>` +
+    (isNote ? `<div class="row" style="justify-content:flex-start;margin-top:8px">${NOTE_COLORS.map((c) => `<button type="button" class="sw" data-nc="${c}" style="background:${c}" aria-label="Note colour" aria-pressed="${(editing ? editing.color : noteColor) === c}"></button>`).join('')}</div>` :
+      `<div class="ideas">${WORDS.map((w) => `<button type="button" data-word="${esc(w)}">${esc(w)}</button>`).join('')}</div>`);
+  $('b-text').focus();
+}
+function commitInput() {
+  const v = $('b-text').value.trim(); if (!v || !inputMode) { $('b-text').focus(); return; }
+  if (inputMode.editing) { inputMode.editing.text = v; if (inputMode.mode === 'note') inputMode.editing.color = noteColor; board.save(); board.render(); }
+  else if (inputMode.mode === 'note') board.add({ type: 'note', text: v, color: noteColor, r: Math.round(Math.random() * 10 - 5), s: 0.95 });
+  else board.add({ type: 'word', text: v, color: '#FFFFFF', r: Math.round(Math.random() * 8 - 4) });
+  $('b-input').innerHTML = ''; inputMode = null;
+}
+function renderBoardLib() {
+  $('board-lib').innerHTML = STICK.map((l) => { const lk = lockOf(l.id, 'stick'); return lk ? `<button type="button" class="locked" data-lock="${lk.id}" aria-label="Locked: ${esc(l.label)} sticker. ${esc(lk.label)}">${thumb(l)}${l.label}<span class="lk" aria-hidden="true">🔒</span></button>` : `<button type="button" data-stick="${l.id}" aria-label="Add ${l.label} sticker">${thumb(l)}${l.label}${fresh.some((r) => r.stick.includes(l.id)) ? '<span class="nw" aria-hidden="true">new</span>' : ''}</button>`; }).join('');
+  $('board-bg').innerHTML = BGS.map((c) => `<button type="button" class="sw" data-bg="${c}" style="background:${c}" aria-label="Background colour" aria-pressed="${board.st.bg === c}"></button>`).join('');
+  $('b-ideas').innerHTML = IDEAS.map((w) => `<button type="button" data-idea="${esc(w)}">+ ${esc(w)}</button>`).join('');
+}
+$('v-board').addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
+  if (d.lock) { lockedTap(RULES.find((r) => r.id === d.lock)); return; }
+  if (b.id === 'b-note') { noteColor = NOTE_COLORS[0]; openInput('note'); }
+  else if (b.id === 'b-word') openInput('word');
+  else if (b.id === 'b-photo') $('b-file').click();
+  else if (b.id === 'b-ok') commitInput();
+  else if (d.nc) { noteColor = d.nc; b.parentNode.querySelectorAll('.sw').forEach((x) => x.setAttribute('aria-pressed', x === b)); }
+  else if (d.word) { $('b-text').value = d.word; commitInput(); }
+  else if (d.idea) board.add({ type: 'note', text: d.idea, color: NOTE_COLORS[Math.floor(Math.random() * NOTE_COLORS.length)], r: Math.round(Math.random() * 10 - 5), s: 0.95 });
+  else if (d.stick) { const l = STICK.find((x) => x.id === d.stick); board.add({ type: l.id, s: 0.9, r: Math.round(Math.random() * 16 - 8) }); }
+  else if (d.bg) { board.st.bg = d.bg; board.save(); board.render(); renderBoardLib(); }
+  else if (d.save === 'board') board.exportPng('my-vision-board.png', 1080);
+  else if (d.clear === 'board') { if (d.sure) { board.reset(); renderBoardLib(); b.textContent = 'Start over'; delete b.dataset.sure; } else { b.dataset.sure = '1'; b.textContent = 'Tap again to clear'; setTimeout(() => { b.textContent = 'Start over'; delete b.dataset.sure; }, 2500); } }
+});
+$('v-board').addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.id === 'b-text') { e.preventDefault(); commitInput(); } });
+$('b-file').addEventListener('change', async (e) => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  try {
+    const url = URL.createObjectURL(f); const img = new Image(); await new Promise((ok, no) => { img.onload = ok; img.onerror = no; img.src = url; });
+    const max = 640; const k = Math.min(1, max / Math.max(img.width, img.height)); const c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
+    const src = c.toDataURL('image/jpeg', 0.78); const pk = 130 / Math.max(c.width, c.height);
+    board.add({ type: 'photo', src, pw: Math.round(c.width * pk), ph: Math.round(c.height * pk), r: Math.round(Math.random() * 8 - 4) });
+  } catch (err) { toast('Couldn\u2019t open that photo. Try another one.'); }
+});
+
+/* ---------- Quizzes ---------- */
+const QUIZZES = [
+  {
+    id: 'era', title: 'What\u2019s your soft life era?', short: 'Soft life era', blurb: 'Discover the kind of soft life that fits you.', cap: 'My soft life era',
+    results: {
+      H: { name: 'The Soft Homebody', color: '#F6A9C2', tag: 'cozy \u00b7 calm \u00b7 nurturing', desc: 'Your soft life lives in cozy corners, slow mornings and quiet routines. You recharge at home and make every space feel safe and warm.', strengths: ['Calm energy', 'Nurturing', 'Intentional'], tip: 'Create a Sunday reset ritual: fresh sheets, a candle and a plan for a gentle week.', aff: 'Rest is not a reward. It is my right.' },
+      G: { name: 'The Glow-Getter', color: '#F7D488', tag: 'driven \u00b7 focused \u00b7 radiant', desc: 'You glow when you\u2019re growing. Goals, plans and progress light you up, and you\u2019re proof that soft and ambitious can live together.', strengths: ['Disciplined', 'Goal-oriented', 'Inspiring'], tip: 'Schedule rest like a meeting. Your softness is part of your success, not a break from it.', aff: 'I can be soft and still be strong.' },
+      D: { name: 'The Romantic Dreamer', color: '#C9B6F2', tag: 'creative \u00b7 deep \u00b7 tender', desc: 'You feel everything beautifully. Flowers, words, music and little gestures move you, and you see magic in ordinary days.', strengths: ['Creative', 'Empathetic', 'Hopeful'], tip: 'Journal for five minutes each night. Your feelings deserve a soft place to land.', aff: 'Everything I want wants me too.' },
+      S: { name: 'The Free Spirit', color: '#A9D8C8', tag: 'curious \u00b7 brave \u00b7 light', desc: 'Your soft life is wide open. New places, new tastes and spontaneous plans make you feel alive, and you refuse to live small.', strengths: ['Adventurous', 'Open-minded', 'Brave'], tip: 'Plan one solo date a month: a new caf\u00e9, a new trail or a new town.', aff: 'I don\u2019t need permission to choose my own peace.' }
+    },
+    qs: [
+      ['Your ideal Saturday morning?', [['Slow breakfast in my pyjamas', 'H'], ['Gym, then planning my week', 'G'], ['Caf\u00e9 journaling with a pastry', 'D'], ['A road trip somewhere new', 'S']]],
+      ['Your phone wallpaper is\u2026', [['My cozy room or my pet', 'H'], ['Goals and quotes', 'G'], ['Flowers or pastel art', 'D'], ['A place I want to visit', 'S']]],
+      ['A friend cancels plans last minute. You\u2026', [['Feel secretly relieved. Bath time!', 'H'], ['Use the time to get things done', 'G'], ['Bake and watch a romance film', 'D'], ['Go explore on my own', 'S']]],
+      ['Pick a scent:', [['Vanilla and warm milk', 'H'], ['Fresh linen and citrus', 'G'], ['Rose and peony', 'D'], ['Ocean breeze', 'S']]],
+      ['Your dream home has\u2026', [['A big comfy bed and a reading nook', 'H'], ['A home office with a view', 'G'], ['A garden full of flowers', 'D'], ['Doesn\u2019t matter, I\u2019ll be travelling', 'S']]],
+      ['What drains you the most?', [['Too much socialising', 'H'], ['Wasting time', 'G'], ['People who don\u2019t get my feelings', 'D'], ['Routine and sameness', 'S']]],
+      ['You feel most loved through\u2026', [['Quality time at home', 'H'], ['Someone helping me out', 'G'], ['Sweet words and little notes', 'D'], ['Shared adventures', 'S']]],
+      ['In five years, you want to feel\u2026', [['Peaceful', 'H'], ['Proud', 'G'], ['Loved', 'D'], ['Free', 'S']]]
+    ]
+  },
+  {
+    id: 'arch', title: 'Which feminine archetype are you?', short: 'Feminine archetype', blurb: 'Meet the feminine energy you lead with.', cap: 'My feminine archetype', bars: true,
+    results: {
+      maiden: { name: 'The Maiden', color: '#FBC9D8', tag: 'fresh \u00b7 hopeful \u00b7 playful', desc: 'You carry a light, curious energy. You see the world with fresh eyes, love new beginnings and bring joy wherever you go.', strengths: ['Optimistic', 'Open-hearted', 'Playful'], tip: 'Protect your sense of wonder. Try one new little thing every week.', aff: 'Good things are allowed to happen to me.' },
+      mother: { name: 'The Nurturer', color: '#F6C7A9', tag: 'caring \u00b7 warm \u00b7 safe', desc: 'People feel safe around you. You notice what others need, feed hearts (and tummies) and make any place feel like home.', strengths: ['Compassionate', 'Patient', 'Generous'], tip: 'Pour into yourself first. You can\u2019t pour from an empty cup.', aff: 'I give myself the love I so freely give to others.' },
+      queen: { name: 'The Queen', color: '#F7D488', tag: 'confident \u00b7 wise \u00b7 grounded', desc: 'You lead with calm authority. You know your worth, set clear boundaries and people naturally look to you for direction.', strengths: ['Self-assured', 'Fair', 'Decisive'], tip: 'Lead softly. Your gentleness makes your strength even more powerful.', aff: 'My worth is not up for negotiation.' },
+      lover: { name: 'The Romantic', color: '#F39BBB', tag: 'sensual \u00b7 tender \u00b7 artistic', desc: 'You experience life through beauty and feeling. Music, scents, textures and deep connection make your heart come alive.', strengths: ['Passionate', 'Expressive', 'Devoted'], tip: 'Romanticise your ordinary days: fresh flowers, a nice cup, a slow walk.', aff: 'Everything I want wants me too.' },
+      huntress: { name: 'The Huntress', color: '#A9D8C8', tag: 'independent \u00b7 brave \u00b7 focused', desc: 'You go after what you want. You value freedom, set big goals and aren\u2019t afraid to walk your own path.', strengths: ['Independent', 'Determined', 'Courageous'], tip: 'Let people support you sometimes. Being strong doesn\u2019t mean doing it alone.', aff: 'I have always been strong enough to choose myself.' },
+      mystic: { name: 'The Wise Soul', color: '#C9B6F2', tag: 'intuitive \u00b7 deep \u00b7 spiritual', desc: 'You feel things before they happen. You love quiet reflection, deep conversations and finding meaning in everything.', strengths: ['Intuitive', 'Reflective', 'Calming'], tip: 'Make space for stillness every day, even five quiet minutes.', aff: 'I already hold everything I need within me.' }
+    },
+    qs: [
+      ['At a gathering, you\u2019re usually\u2026', [['Laughing and meeting new people', 'maiden'], ['Making sure everyone has food', 'mother'], ['Leading the conversation', 'queen'], ['Deep in a one-to-one chat', 'mystic']]],
+      ['Your dream weekend?', [['A spontaneous trip with friends', 'maiden'], ['Cooking for my family', 'mother'], ['A spa day with candles and music', 'lover'], ['Training for a goal or a new challenge', 'huntress']]],
+      ['People come to you for\u2026', [['Fun and good vibes', 'maiden'], ['Comfort and care', 'mother'], ['Advice and decisions', 'queen'], ['Insight and perspective', 'mystic']]],
+      ['Pick a colour palette:', [['Soft pastels', 'maiden'], ['Deep reds and blush', 'lover'], ['Gold and ivory', 'queen'], ['Lavender and silver', 'mystic']]],
+      ['When things get hard, you\u2026', [['Look for the bright side', 'maiden'], ['Take care of everyone else first', 'mother'], ['Make a plan and push through', 'huntress'], ['Pray, reflect and trust the timing', 'mystic']]],
+      ['What makes you feel most beautiful?', [['Achieving something I worked hard for', 'huntress'], ['Being surrounded by people I love', 'mother'], ['Feeling confident in my decisions', 'queen'], ['Slow self-care and soft music', 'lover']]],
+      ['Your biggest dream is to\u2026', [['Build a warm, happy family', 'mother'], ['Lead something meaningful', 'queen'], ['Be free to live life my way', 'huntress'], ['Live a life full of love and beauty', 'lover']]],
+      ['Pick a word for your year:', [['Joy', 'maiden'], ['Power', 'queen'], ['Freedom', 'huntress'], ['Peace', 'mystic']]],
+      ['Your friends would call you\u2026', [['The sweet one', 'lover'], ['The mum of the group', 'mother'], ['The go-getter', 'huntress'], ['The old soul', 'mystic']]]
+    ]
+  },
+  {
+    id: 'fce', title: 'Are you feminine, classy or elegant?', short: 'Feminine, classy or elegant', blurb: 'Find your signature aura.', cap: 'My signature aura', bars: true,
+    results: {
+      fem: { name: 'Feminine', color: '#F6A9C2', tag: 'soft \u00b7 romantic \u00b7 warm', desc: 'Your aura is soft and inviting. You love pretty details, flowy fabrics and a warm smile, and people feel comfortable around you right away.', strengths: ['Approachable', 'Gentle', 'Romantic'], tip: 'Signature touches: a soft blush, a dainty bow, a floral scent and flowy skirts.', aff: 'I can be soft and still be strong.' },
+      classy: { name: 'Classy', color: '#E7C9A9', tag: 'polished \u00b7 timeless \u00b7 composed', desc: 'Your aura is polished and put-together. You value good manners, quality over quantity and always seem to know how to carry yourself.', strengths: ['Composed', 'Thoughtful', 'Reliable'], tip: 'Signature touches: neat tailoring, neutral tones, a structured bag and a classic watch.', aff: 'I protect my energy with grace.' },
+      elegant: { name: 'Elegant', color: '#C9B6F2', tag: 'graceful \u00b7 refined \u00b7 serene', desc: 'Your aura is quietly graceful. You move with calm, speak softly yet clearly, and your presence feels effortless and refined.', strengths: ['Graceful', 'Calm', 'Refined'], tip: 'Signature touches: clean lines, satin textures, a sleek bun and minimal gold jewellery.', aff: 'I rise in grace, love and faith.' }
+    },
+    qs: [
+      ['Pick an outfit for a weekend brunch:', [['A floral midi dress with a cardigan', 'fem'], ['Tailored trousers and a crisp blouse', 'classy'], ['A flowing satin skirt with a simple top', 'elegant']]],
+      ['Your go-to scent is\u2026', [['Sweet florals and vanilla', 'fem'], ['Fresh and clean, like white musk', 'classy'], ['Soft and subtle, like sandalwood', 'elegant']]],
+      ['Your bag of choice:', [['A cute shoulder bag with a bow', 'fem'], ['A structured leather tote', 'classy'], ['A sleek minimal clutch', 'elegant']]],
+      ['How do you enter a room?', [['With a warm smile and a wave', 'fem'], ['Confident and composed', 'classy'], ['Calm and graceful, no rush', 'elegant']]],
+      ['Pick a colour palette:', [['Blush, cream and baby pink', 'fem'], ['Navy, white and camel', 'classy'], ['Ivory, champagne and soft grey', 'elegant']]],
+      ['Your hair on a good day:', [['Soft curls with a ribbon', 'fem'], ['Neat and polished', 'classy'], ['A sleek bun or a smooth low ponytail', 'elegant']]],
+      ['Someone is rude to you. You\u2026', [['Kill them with kindness', 'fem'], ['Address it politely but firmly', 'classy'], ['Stay calm and simply walk away', 'elegant']]],
+      ['Your dream evening:', [['A picnic with fairy lights', 'fem'], ['Dinner at a fine restaurant', 'classy'], ['A quiet art gallery or a concert', 'elegant']]],
+      ['Pick a jewellery piece:', [['A dainty heart necklace', 'fem'], ['Classic pearl studs', 'classy'], ['A thin gold bangle', 'elegant']]]
+    ]
+  },
+  {
+    id: 'mbti', title: 'What\u2019s your MBTI type?', short: 'MBTI type', blurb: 'A light, just-for-fun take on the 16 types.', cap: 'My personality type', mbti: true,
+    note: 'Just for fun, not the official MBTI\u00ae assessment.',
+    qs: [
+      ['After a long week, you recharge by\u2026', [['Going out with friends', 'E'], ['Staying in alone or with one person', 'I']]],
+      ['At a new place, you\u2026', [['Start chatting with people easily', 'E'], ['Observe first, then open up', 'I']]],
+      ['You think best when\u2026', [['Talking it out', 'E'], ['Writing or reflecting quietly', 'I']]],
+      ['You trust\u2026', [['Facts and experience', 'S'], ['Gut feelings and possibilities', 'N']]],
+      ['When reading, you enjoy\u2026', [['Practical, real-life tips', 'S'], ['Big ideas and imagination', 'N']]],
+      ['You notice\u2026', [['Details people miss', 'S'], ['Patterns and the bigger picture', 'N']]],
+      ['When deciding, you go with\u2026', [['What makes sense logically', 'T'], ['What feels right for everyone', 'F']]],
+      ['A friend shares a problem. You\u2026', [['Offer solutions', 'T'], ['Listen and comfort first', 'F']]],
+      ['You\u2019d rather be seen as\u2026', [['Fair and honest', 'T'], ['Kind and understanding', 'F']]],
+      ['Your planner is\u2026', [['Colour-coded and full', 'J'], ['What planner?', 'P']]],
+      ['On holiday, you prefer\u2026', [['A clear itinerary', 'J'], ['Going with the flow', 'P']]],
+      ['Deadlines make you\u2026', [['Finish early', 'J'], ['Do your best work last minute', 'P']]]
+    ],
+    types: {
+      INFJ: ['The Gentle Visionary', 'Deep, caring and quietly determined, you see what people need and dream of a kinder world.', ['Insightful', 'Compassionate', 'Principled'], 'Guard your energy. You can care deeply without carrying everyone.', 'Healing doesn\u2019t have to be loud.'],
+      INFP: ['The Dreamy Idealist', 'A tender heart with a big imagination, you live by your values and see beauty everywhere.', ['Creative', 'Empathetic', 'Authentic'], 'Turn one dream into a tiny step this week.', 'I am not broken. I am becoming.'],
+      ENFJ: ['The Warm Guide', 'You light people up and bring them together. Encouraging others comes naturally to you.', ['Inspiring', 'Warm', 'Organised'], 'Let others care for you too. Receiving is a soft skill.', 'I deserve kindness, respect and peace.'],
+      ENFP: ['The Sparkling Free Spirit', 'Curious, expressive and full of ideas, you make life feel like an adventure.', ['Enthusiastic', 'Imaginative', 'Friendly'], 'Finish one fun project before starting the next.', 'Good things are allowed to happen to me.'],
+      INTJ: ['The Quiet Strategist', 'Independent and thoughtful, you plan ahead and quietly build the life you want.', ['Strategic', 'Determined', 'Independent'], 'Share your plans with someone you trust. You don\u2019t have to do it all alone.', 'Real change begins within me.'],
+      INTP: ['The Curious Thinker', 'You love ideas, questions and understanding how things work.', ['Analytical', 'Original', 'Open-minded'], 'Ground your big thoughts with a simple daily routine.', 'I trust myself to make the right decisions for my happiness.'],
+      ENTJ: ['The Graceful Leader', 'Confident and driven, you take charge and turn goals into results.', ['Decisive', 'Ambitious', 'Efficient'], 'Lead with softness. Rest is part of your strategy.', 'I can be soft and still be strong.'],
+      ENTP: ['The Witty Innovator', 'Quick, clever and playful, you love debating ideas and trying new things.', ['Inventive', 'Energetic', 'Witty'], 'Pick one idea and give it 30 focused days.', 'Even the smallest step today can change my future.'],
+      ISFJ: ['The Devoted Nurturer', 'Loyal and caring, you remember the little things and keep everyone feeling looked after.', ['Reliable', 'Thoughtful', 'Patient'], 'Say no to one thing this week. Your time matters too.', 'I am not selfish for choosing myself.'],
+      ISFP: ['The Soft Artist', 'Gentle, creative and in the moment, you express yourself through beauty and feeling.', ['Artistic', 'Kind', 'Easygoing'], 'Make something with your hands, just for you.', 'Everything I want wants me too.'],
+      ESFJ: ['The Social Sweetheart', 'Friendly and generous, you love hosting, helping and making everyone feel included.', ['Caring', 'Sociable', 'Dependable'], 'Remember: other people\u2019s moods are not your job to fix.', 'People\u2019s opinions do not define me.'],
+      ESFP: ['The Joyful Star', 'Fun, spontaneous and full of life, you make every room brighter.', ['Playful', 'Generous', 'Present'], 'Add one calm, quiet moment to each busy day.', 'I celebrate every small victory.'],
+      ISTJ: ['The Steady Anchor', 'Responsible and calm, you keep your promises and bring order to chaos.', ['Dependable', 'Organised', 'Honest'], 'Allow a little spontaneity. Not every day needs a plan.', 'I am exactly where I am meant to be.'],
+      ISTP: ['The Calm Problem-Solver', 'Cool-headed and practical, you stay calm and figure things out.', ['Practical', 'Independent', 'Adaptable'], 'Share your feelings out loud sometimes. People want to know you.', 'I don\u2019t need permission to choose my own peace.'],
+      ESTJ: ['The Organised Boss', 'Clear, efficient and dependable, you get things done and keep everyone on track.', ['Organised', 'Direct', 'Hardworking'], 'Celebrate progress, not just results.', 'My worth is not measured by how busy I am.'],
+      ESTP: ['The Bold Adventurer', 'Energetic and daring, you jump into life and make things happen.', ['Bold', 'Charming', 'Quick-thinking'], 'Pause before big decisions. Your future self will thank you.', 'I rise in grace, love and faith.']
+    }
+  },
+  {
+    id: 'love', title: 'What\u2019s your love language?', short: 'Love language', blurb: 'Learn how you give and receive love.', cap: 'My love language', bars: true, second: true,
+    results: {
+      words: { name: 'Words of Affirmation', color: '#F6A9C2', tag: 'kind words \u00b7 notes \u00b7 praise', desc: 'You feel most loved when people say it. A sweet message, a compliment or a simple \u201cI\u2019m proud of you\u201d means the world to you.', strengths: ['Encouraging', 'Expressive', 'Uplifting'], tip: 'Tell the people you love: \u201cIt really helps me when you say it out loud.\u201d', aff: 'I am worthy of love and respect.' },
+      time: { name: 'Quality Time', color: '#C9B6F2', tag: 'presence \u00b7 attention \u00b7 together', desc: 'You feel most loved when someone gives you their full attention: no phones, just real conversation and shared moments.', strengths: ['Attentive', 'Present', 'Loyal'], tip: 'Plan a regular phone-free date, even a 20-minute walk together.', aff: 'I am surrounded by more love than I can see right now.' },
+      service: { name: 'Acts of Service', color: '#A9D8C8', tag: 'help \u00b7 effort \u00b7 care', desc: 'You feel most loved when someone lightens your load, like making you tea, fixing something or handling a task without being asked.', strengths: ['Thoughtful', 'Reliable', 'Practical'], tip: 'Ask for help clearly. People who love you want to know how.', aff: 'I am allowed to rest and receive.' },
+      gifts: { name: 'Thoughtful Gifts', color: '#F7D488', tag: 'tokens \u00b7 surprises \u00b7 remembering', desc: 'You feel most loved by little tokens that show someone was thinking of you. It\u2019s never about the price, it\u2019s the thought.', strengths: ['Thoughtful', 'Sentimental', 'Generous'], tip: 'Keep a wishlist so the people you love know what makes you smile.', aff: 'Good things are allowed to happen to me.' },
+      touch: { name: 'Physical Touch', color: '#F39BBB', tag: 'hugs \u00b7 closeness \u00b7 warmth', desc: 'You feel most loved through warmth and closeness: a long hug, holding hands or sitting close together.', strengths: ['Warm', 'Comforting', 'Affectionate'], tip: 'A daily long hug with your loved ones can do wonders for your heart.', aff: 'I deserve kindness, respect and peace.' }
+    },
+    qs: [
+      ['You\u2019ve had a rough day. What helps most?', [['Someone saying \u201cyou did your best\u201d', 'words'], ['Someone sitting with me and listening', 'time'], ['Someone handling dinner for me', 'service'], ['A small treat waiting for me', 'gifts'], ['A long, warm hug', 'touch']]],
+      ['Your favourite birthday moment would be\u2026', [['A heartfelt card I can keep', 'words'], ['A whole day planned together', 'time'], ['Someone taking care of everything', 'service'], ['A gift that shows they really know me', 'gifts'], ['Lots of cuddles and closeness', 'touch']]],
+      ['You feel hurt when someone\u2026', [['Says something harsh', 'words'], ['Is on their phone when we\u2019re together', 'time'], ['Doesn\u2019t help when I\u2019m overwhelmed', 'service'], ['Forgets special occasions', 'gifts'], ['Feels distant and cold', 'touch']]],
+      ['How do you usually show love?', [['Compliments and encouraging messages', 'words'], ['Making time, even when busy', 'time'], ['Doing things to make life easier', 'service'], ['Little surprises and souvenirs', 'gifts'], ['Hugs and holding hands', 'touch']]],
+      ['Pick the sweetest gesture:', [['A long voice note saying I\u2019m loved', 'words'], ['A sunset walk together', 'time'], ['Waking up to the house already tidied', 'service'], ['Flowers for no reason', 'gifts'], ['A forehead kiss', 'touch']]],
+      ['When you miss someone, you want\u2026', [['Messages telling me they miss me too', 'words'], ['A long catch-up session', 'time'], ['Them to check if I need anything', 'service'], ['Something that reminds me of them', 'gifts'], ['To finally hug them', 'touch']]],
+      ['Your friend achieves something big. You\u2026', [['Write a long congratulations post', 'words'], ['Take them out to celebrate', 'time'], ['Help with whatever they need next', 'service'], ['Buy a little gift to mark it', 'gifts'], ['Give the biggest hug', 'touch']]],
+      ['What makes a home feel loving?', [['Kind words every day', 'words'], ['Meals and moments together', 'time'], ['Everyone helping each other out', 'service'], ['Little meaningful things everywhere', 'gifts'], ['Lots of warmth and closeness', 'touch']]]
+    ]
+  }
+];
+const qz = { quiz: null, i: -1, ans: [] };
+const quizRes = () => store.get('arcade-quiz-results', (() => { const old = store.get('arcade-quiz', null); return old ? { era: { k: old } } : {}; })());
+function resultName(q, k) { return q.mbti ? k + ' \u00b7 ' + q.types[k][0] : q.results[k].name; }
+function renderQuiz() {
+  const box = $('quiz'); const res = quizRes();
+  if (!qz.quiz) {
+    box.innerHTML = '<p style="margin:0 0 12px;text-align:center;color:var(--soft)">Fun, light quizzes to learn a little more about yourself \u2661</p>' + QUIZZES.map((q) => { const r = res[q.id];
+      return `<button type="button" class="qcard" data-quiz="${q.id}"><b>${esc(q.title)}</b><span>${esc(q.blurb)} \u00b7 ${q.qs.length} questions</span>${r ? `<em>You got: ${esc(resultName(q, r.k))}</em>` : ''}</button>`; }).join('');
+    return;
+  }
+  const q = qz.quiz;
+  if (qz.i < 0) {
+    const r = res[q.id];
+    box.innerHTML = `<button type="button" class="pill" data-q="list" style="min-height:36px">\u2039 All quizzes</button><div class="res"><p class="qtext">${esc(q.title)}</p><p style="color:var(--soft)">${q.qs.length} quick questions. Go with your first feeling \u2661</p>${q.note ? `<p style="font-size:13px;color:var(--soft)">${esc(q.note)}</p>` : ''}<button type="button" class="pill solid" data-q="start">Start the quiz</button>${r ? `<p style="margin-top:14px;font-size:14px">Last time: <b>${esc(resultName(q, r.k))}</b> <button type="button" class="pill" data-q="last" style="min-height:34px">See it</button></p>` : ''}</div>`;
+    return;
+  }
+  if (qz.i < q.qs.length) {
+    const [t, opts] = q.qs[qz.i];
+    box.innerHTML = `<span style="font-weight:700;font-size:12px;color:var(--soft)">${esc(q.short)} \u00b7 ${qz.i + 1} of ${q.qs.length}</span><div class="qprog"><i style="width:${(qz.i / q.qs.length) * 100}%"></i></div><p class="qtext">${esc(t)}</p>` +
+      opts.map(([o, k]) => `<button type="button" class="opt" data-a="${k}">${esc(o)}</button>`).join('') + `<button type="button" class="pill" data-q="${qz.i ? 'prev' : 'intro'}" style="min-height:36px">\u2039 Back</button>`;
+    return;
+  }
+  const tally = {}; qz.ans.forEach((a) => { tally[a] = (tally[a] || 0) + 1; });
+  let rec;
+  if (q.mbti) {
+    const k = [['E', 'I'], ['S', 'N'], ['T', 'F'], ['J', 'P']].map(([a, b]) => ((tally[a] || 0) >= (tally[b] || 0) ? a : b)).join('');
+    rec = { k, tally };
+  } else {
+    const keys = Object.keys(q.results); const order = keys.slice().sort((a, b) => (tally[b] || 0) - (tally[a] || 0) || keys.indexOf(a) - keys.indexOf(b));
+    rec = { k: order[0], second: order[1], tally };
+  }
+  const all = quizRes(); all[q.id] = rec; store.set('arcade-quiz-results', all); showResult(q, rec);
+}
+function showResult(q, rec) {
+  let t;
+  if (q.mbti) { const m = q.types[rec.k]; t = { name: m[0], color: '#C9B6F2', tag: rec.k.split('').join(' \u00b7 '), desc: m[1], strengths: m[2], tip: m[3], aff: m[4] }; }
+  else t = q.results[rec.k];
+  const total = q.qs.length; const tl = rec.tally || {};
+  let extra = '';
+  if (q.mbti) extra = '<div class="dims">' + [['E', 'I', 'Extrovert', 'Introvert'], ['S', 'N', 'Sensing', 'Intuition'], ['T', 'F', 'Thinking', 'Feeling'], ['J', 'P', 'Planner', 'Flexible']].map(([a, b, la, lb]) => { const A = tl[a] || 0, B = tl[b] || 0, p = Math.round((A / Math.max(1, A + B)) * 100); return `<div class="dim"><span class="${A >= B ? 'on' : ''}">${la}</span><i class="dbar" style="display:flex;justify-content:${B > A ? 'flex-end' : 'flex-start'}"><i style="width:${Math.max(p, 100 - p)}%"></i></i><span class="${B > A ? 'on' : ''}">${lb}</span></div>`; }).join('') + '</div>';
+  else if (q.bars) extra = '<div class="bars">' + Object.keys(q.results).sort((a, b) => (tl[b] || 0) - (tl[a] || 0)).map((k) => `<div class="brow"><span>${esc(q.results[k].name)}</span><i class="dbar"><i style="width:${Math.round(((tl[k] || 0) / total) * 100)}%;background:${q.results[k].color}"></i></i><b>${Math.round(((tl[k] || 0) / total) * 100)}%</b></div>`).join('') + '</div>';
+  const second = q.second && rec.second && (tl[rec.second] || 0) > 0 ? `<p><b>Your second love language:</b> ${esc(q.results[rec.second].name)}</p>` : '';
+  $('quiz').innerHTML = `<button type="button" class="pill" data-q="list" style="min-height:36px">\u2039 All quizzes</button><div class="res"><span class="badge">${esc(q.cap)}</span><div style="width:84px;height:84px;border-radius:50%;margin:10px auto 0;background:radial-gradient(circle at 35% 30%,#fff,${t.color});border:3px solid #fff;box-shadow:0 0 0 2px ${t.color};display:grid;place-items:center;font-weight:700;color:var(--deep)">${q.mbti ? rec.k : ''}</div><h3>${esc(t.name)}</h3><span class="badge" style="text-transform:none;letter-spacing:0">${esc(t.tag)}</span><p>${esc(t.desc)}</p><div class="chips">${t.strengths.map((s) => `<span>${esc(s)}</span>`).join('')}</div>${extra}${second}<p><b>Soft life tip:</b> ${esc(t.tip)}</p><q>${esc(t.aff)}</q>${q.note ? `<p style="font-size:12px;color:var(--soft)">${esc(q.note)}</p>` : ''}
+    <div class="row"><button type="button" class="pill solid" data-q="share">Share my result</button><button type="button" class="pill" data-q="again">Retake</button></div></div>`;
+  qz.shareT = { cap: q.cap, name: q.mbti ? rec.k : t.name, sub: q.mbti ? t.name : t.tag, aff: t.aff, color: t.color };
+  scrollTo(0, 0);
+}
+async function shareResult() {
+  const t = qz.shareT; if (!t) return; const c = document.createElement('canvas'); c.width = 1080; c.height = 1920; const x = c.getContext('2d');
+  try { await Promise.all(['110px "Great Vibes"', '700 60px "Cormorant Garamond"', '700 40px Quicksand'].map((f) => document.fonts.load(f))); } catch (e) {}
+  const g = x.createLinearGradient(0, 0, 400, 1920); g.addColorStop(0, '#FCE4EC'); g.addColorStop(0.6, '#F3EAFB'); g.addColorStop(1, '#E6EEFB'); x.fillStyle = g; x.fillRect(0, 0, 1080, 1920);
+  x.textAlign = 'center'; x.fillStyle = '#A0607C'; x.font = '700 40px Quicksand, sans-serif'; x.fillText(t.cap.toUpperCase(), 540, 420);
+  const rg = x.createRadialGradient(500, 560, 20, 540, 600, 150); rg.addColorStop(0, '#fff'); rg.addColorStop(1, t.color); x.fillStyle = rg; x.beginPath(); x.arc(540, 600, 140, 0, 7); x.fill();
+  x.fillStyle = '#C2577F'; let fs = 120; x.font = fs + 'px "Great Vibes", cursive'; while (x.measureText(t.name).width > 960 && fs > 60) { fs -= 6; x.font = fs + 'px "Great Vibes", cursive'; } x.fillText(t.name, 540, 900);
+  x.fillStyle = '#A0607C'; x.font = '600 42px Quicksand, sans-serif'; x.fillText(t.sub, 540, 990);
+  x.fillStyle = '#8A3A5C'; x.font = '700 60px "Cormorant Garamond", serif';
+  const words = ('\u201c' + t.aff + '\u201d').split(' '); const lines = []; let cur = ''; words.forEach((w) => { if (x.measureText(cur + ' ' + w).width > 860 && cur) { lines.push(cur); cur = w; } else cur = (cur + ' ' + w).trim(); }); lines.push(cur);
+  lines.forEach((l, i) => x.fillText(l, 540, 1180 + i * 76));
+  x.fillStyle = '#A0607C'; x.font = '700 36px Quicksand, sans-serif'; x.fillText('Find yours at Soft Life Arcade \u2661', 540, 1700);
+  const blob = await new Promise((ok) => c.toBlob(ok, 'image/png')); const file = new File([blob], 'my-soft-life-quiz.png', { type: 'image/png' });
+  if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], title: t.cap }); } catch (e) {} }
+  else { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = file.name; document.body.appendChild(a); a.click(); a.remove(); toast('Saved to your downloads \u2661'); }
+}
+$('quiz').addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
+  if (d.quiz) { qz.quiz = QUIZZES.find((q) => q.id === d.quiz); qz.i = -1; qz.ans = []; renderQuiz(); scrollTo(0, 0); }
+  else if (d.a) { qz.ans[qz.i] = d.a; qz.i++; renderQuiz(); }
+  else if (d.q === 'list') { qz.quiz = null; qz.i = -1; renderQuiz(); }
+  else if (d.q === 'intro') { qz.i = -1; renderQuiz(); }
+  else if (d.q === 'start' || d.q === 'again') { qz.i = 0; qz.ans = []; renderQuiz(); }
+  else if (d.q === 'prev') { qz.i = Math.max(0, qz.i - 1); renderQuiz(); }
+  else if (d.q === 'last') showResult(qz.quiz, quizRes()[qz.quiz.id]);
+  else if (d.q === 'share') shareResult();
+});
+
+const AFFS = ['You\u2019re doing better than you think.', 'Little wins still count.', 'Soft hearts make the sweetest moves.', 'Breathe in, sparkle out.', 'One step at a time is still moving forward.', 'You deserve this little moment of fun.', 'Pretty brain, pretty moves.', 'Slow and steady, lovely.', 'Your glow is showing.', 'Keep going, you\u2019re on a roll.'];
+/* ---------- Bow Match (match-3) ---------- */
+const GEMS = [
+  { id: 'bow', c: '#F6A9C2', svg: `<path d="M0 -2 C-10 -16 -24 -16 -22 -5 C-20 5 -9 4 0 1z M0 -2 C10 -16 24 -16 22 -5 C20 5 9 4 0 1z" fill="#F6A9C2" ${SW}/><path d="M-3 1 L-11 17 L-5 14 L-2 19 L1 2z M3 1 L11 17 L5 14 L2 19 L-1 2z" fill="#F6A9C2" ${SW}/><ellipse cx="0" cy="-1" rx="5" ry="4.5" fill="#EE8AAE" ${SW}/>` },
+  { id: 'heart', c: '#F39BBB', svg: `<path d="M0 15 C-18 3 -20 -10 -11 -14 C-5 -16 0 -11 0 -8 C0 -11 5 -16 11 -14 C20 -10 18 3 0 15z" fill="#EE6F9A" ${SW}/><ellipse cx="-8" cy="-7" rx="3" ry="2" fill="#fff" opacity=".7"/>` },
+  { id: 'pearl', c: '#FFF6E8', svg: `<circle r="14" fill="#FFF6EC" ${SW}/><circle cx="-5" cy="-5" r="4.5" fill="#fff"/><circle cx="4" cy="5" r="9" fill="#F3E3D3" opacity=".5"/>` },
+  { id: 'tea', c: '#C9B6F2', svg: `<path d="M-13 -6 h22 v6 a11 11 0 0 1 -22 0z" fill="#C9B6F2" ${SW}/><path d="M9 -3 a6 6 0 0 1 0 10" fill="none" ${SW}/><ellipse cx="-2" cy="13" rx="16" ry="3" fill="#E9DEFB" ${SW}/><path d="M-6 -11 q-3 -4 0 -8 M1 -11 q-3 -4 0 -8" fill="none" stroke="#C9B6F2" stroke-width="2" stroke-linecap="round"/>` },
+  { id: 'flower', c: '#A9D8C8', svg: [0, 72, 144, 216, 288].map((a) => `<ellipse cx="0" cy="-8" rx="6" ry="8.5" transform="rotate(${a})" fill="#A9D8C8" ${SW}/>`).join('') + `<circle r="5" fill="#FFE08A" ${SW}/>` },
+  { id: 'star', c: '#F7D488', svg: `<path d="M0 -15 L4.5 -5 L15 -4.5 L7 3 L9.5 14 L0 8 L-9.5 14 L-7 3 L-15 -4.5 L-4.5 -5z" fill="#FFE08A" ${SW}/>` }
+];
+const BM = { N: 7, grid: [], sel: null, busy: false, score: 0, moves: 0, level: 1, target: 0, combo: 0 };
+const bmSave = () => store.set('arcade-bm', { level: BM.level, best: Math.max(BM.level, (store.get('arcade-bm', {}) || {}).best || 1) });
+const rndGem = (k) => Math.floor(Math.random() * k);
+function bmKinds() { return Math.min(6, 4 + Math.floor((BM.level - 1) / 3)); }
+function bmNewBoard() {
+  const N = BM.N, k = bmKinds(); let g;
+  do { g = []; for (let r = 0; r < N; r++) { g.push([]); for (let c = 0; c < N; c++) { let v; do { v = rndGem(k); } while ((c >= 2 && g[r][c - 1] === v && g[r][c - 2] === v) || (r >= 2 && g[r - 1][c] === v && g[r - 2][c] === v)); g[r].push(v); } } } while (!bmHasMove(g));
+  BM.grid = g;
+}
+function bmMatches(g) {
+  const N = BM.N, hit = new Set();
+  for (let r = 0; r < N; r++) { let run = 1; for (let c = 1; c <= N; c++) { if (c < N && g[r][c] !== null && g[r][c] === g[r][c - 1]) run++; else { if (run >= 3) for (let i = c - run; i < c; i++) hit.add(r * N + i); run = 1; } } }
+  for (let c = 0; c < N; c++) { let run = 1; for (let r = 1; r <= N; r++) { if (r < N && g[r][c] !== null && g[r][c] === g[r - 1][c]) run++; else { if (run >= 3) for (let i = r - run; i < r; i++) hit.add(i * N + c); run = 1; } } }
+  return hit;
+}
+function bmHasMove(g) {
+  const N = BM.N; const t = g.map((r) => r.slice());
+  for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) for (const [dr, dc] of [[0, 1], [1, 0]]) {
+    const r2 = r + dr, c2 = c + dc; if (r2 >= N || c2 >= N) continue;
+    [t[r][c], t[r2][c2]] = [t[r2][c2], t[r][c]]; const ok = bmMatches(t).size > 0; [t[r][c], t[r2][c2]] = [t[r2][c2], t[r][c]]; if (ok) return true;
+  }
+  return false;
+}
+function bmLevelStart(lv) { BM.level = lv; BM.score = 0; BM.moves = 18 + Math.min(6, Math.floor(lv / 2)); BM.target = 900 + lv * 350; BM.sel = null; bmNewBoard(); bmSave(); renderBM(); }
+function renderBM(pop) {
+  const N = BM.N; const pct = Math.min(100, Math.round((BM.score / BM.target) * 100));
+  $('bm-hud').innerHTML = `<div><span>Level</span><b>${BM.level}</b></div><div style="flex:2"><span>${BM.score} / ${BM.target}</span><i class="rwbar"><i style="width:${pct}%"></i></i></div><div><span>Moves</span><b>${BM.moves}</b></div>`;
+  $('bm-grid').style.gridTemplateColumns = `repeat(${N},1fr)`;
+  $('bm-grid').innerHTML = BM.grid.map((row, r) => row.map((v, c) => {
+    const i = r * N + c; const g = v === null ? null : GEMS[v];
+    return `<button type="button" class="gem${BM.sel === i ? ' sel' : ''}${pop && pop.has(i) ? ' pop' : ''}" data-gi="${i}" aria-label="${g ? g.id : 'empty'}, row ${r + 1} column ${c + 1}">${g ? `<svg viewBox="-20 -20 40 40" aria-hidden="true">${g.svg}</svg>` : ''}</button>`;
+  }).join('')).join('');
+}
+const sleep = (ms) => new Promise((ok) => setTimeout(ok, ms));
+async function bmSwap(a, b) {
+  const N = BM.N, g = BM.grid; const [r1, c1, r2, c2] = [Math.floor(a / N), a % N, Math.floor(b / N), b % N];
+  BM.busy = true; BM.sel = null;
+  [g[r1][c1], g[r2][c2]] = [g[r2][c2], g[r1][c1]]; renderBM();
+  let hit = bmMatches(g);
+  if (!hit.size) { await sleep(180); [g[r1][c1], g[r2][c2]] = [g[r2][c2], g[r1][c1]]; renderBM(); BM.busy = false; return; }
+  BM.moves--; BM.combo = 0;
+  while (hit.size) {
+    BM.combo++; BM.score += hit.size * 30 * BM.combo; renderBM(hit); await sleep(260);
+    hit.forEach((i) => { g[Math.floor(i / N)][i % N] = null; });
+    for (let c = 0; c < N; c++) { const col = []; for (let r = N - 1; r >= 0; r--) if (g[r][c] !== null) col.push(g[r][c]); for (let r = N - 1, j = 0; r >= 0; r--, j++) g[r][c] = j < col.length ? col[j] : rndGem(bmKinds()); }
+    renderBM(); await sleep(200); hit = bmMatches(g);
+    if (BM.combo === 3) toast('Sweet combo! \u2728');
+  }
+  if (!bmHasMove(g)) { toast('Shuffling the board \u2661'); bmNewBoard(); renderBM(); }
+  BM.busy = false;
+  if (BM.score >= BM.target) bmEnd(true); else if (BM.moves <= 0) bmEnd(false);
+}
+function bmEnd(win) {
+  const aff = AFFS[Math.floor(Math.random() * AFFS.length)];
+  $('bm-over').innerHTML = `<div class="ovcard"><b class="ovt">${win ? 'Level ' + BM.level + ' cleared!' : 'So close, lovely'}</b><p>${win ? 'You scored ' + BM.score + ' \u2661' : 'Every try counts. Take a breath and go again.'}</p><q>${esc(aff)}</q><button type="button" class="pill solid" data-bm="${win ? 'next' : 'retry'}">${win ? 'Next level' : 'Try again'}</button></div>`;
+  $('bm-over').hidden = false; if (win) { BM.level++; bmSave(); }
+}
+$('v-bm').addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.bm) { $('bm-over').hidden = true; bmLevelStart(BM.level); return; }
+  if (b.dataset.gi === undefined || BM.busy || BM.moves <= 0) return;
+  const i = +b.dataset.gi, N = BM.N;
+  if (BM.sel === null) { BM.sel = i; renderBM(); return; }
+  if (BM.sel === i) { BM.sel = null; renderBM(); return; }
+  const a = BM.sel; const adj = (Math.abs(a - i) === 1 && Math.floor(a / N) === Math.floor(i / N)) || Math.abs(a - i) === N;
+  if (adj) bmSwap(a, i); else { BM.sel = i; renderBM(); }
+});
+// swipe support
+let bmTouch = null;
+$('bm-grid').addEventListener('pointerdown', (e) => { const b = e.target.closest('[data-gi]'); if (b && !BM.busy) bmTouch = { i: +b.dataset.gi, x: e.clientX, y: e.clientY }; });
+$('bm-grid').addEventListener('pointerup', (e) => {
+  if (!bmTouch || BM.busy || BM.moves <= 0) { bmTouch = null; return; } const dx = e.clientX - bmTouch.x, dy = e.clientY - bmTouch.y; const N = BM.N; const i = bmTouch.i; bmTouch = null;
+  if (Math.max(Math.abs(dx), Math.abs(dy)) < 18) return;
+  let j; if (Math.abs(dx) > Math.abs(dy)) { if (dx > 0 && i % N < N - 1) j = i + 1; if (dx < 0 && i % N > 0) j = i - 1; } else { if (dy > 0 && i < N * (N - 1)) j = i + N; if (dy < 0 && i >= N) j = i - N; }
+  if (j !== undefined) { e.preventDefault(); BM.sel = null; setTimeout(() => bmSwap(i, j), 0); }
+});
+$('bm-grid').addEventListener('touchmove', (e) => { if (bmTouch) e.preventDefault(); }, { passive: false });
+
+/* ---------- Soft Café ---------- */
+const CAFE = {
+  base: [['Milk', '#FFF6EC'], ['Matcha', '#B9D9A0'], ['Coffee', '#B48A6A'], ['Strawberry', '#F8B8C8'], ['Taro', '#C9B6F2']],
+  syrup: [['Plain', ''], ['Rose', '#F39BBB'], ['Vanilla', '#FFE9B0'], ['Caramel', '#D9A066'], ['Honey', '#F7D488']],
+  top: [['None', ''], ['Cream', '#FFFFFF'], ['Boba', '#5A3A3A'], ['Sprinkles', '#F6A9C2'], ['Strawberry', '#EE5F7E']]
+};
+const NAMES = ['Aina', 'Sofia', 'Maryam', 'Hana', 'Lily', 'Nur', 'Aisyah', 'Zara', 'Mia', 'Iman', 'Rose', 'Dahlia', 'Amani', 'Elena', 'Yuna'];
+const CUPS = [{ id: 'classic', name: 'Classic cup', need: 0, c: '#FFFFFF' }, { id: 'pink', name: 'Pink cup', need: 40, c: '#FDE1EA' }, { id: 'lilac', name: 'Lilac cup', need: 120, c: '#EFE6FB' }, { id: 'gold', name: 'Gold rim cup', need: 250, c: '#FFF4D6' }];
+const cf = { on: false, order: null, cur: {}, time: 0, served: 0, hearts: 0, patience: 0, pmax: 0, timer: 0, msg: '' };
+const cafeStore = () => store.get('arcade-cafe', { best: 0, total: 0, cup: 'classic' });
+function drinkSvg(d, cup, sz) {
+  const base = CAFE.base.find((x) => x[0] === d.base); const syr = CAFE.syrup.find((x) => x[0] === d.syrup); const top = CAFE.top.find((x) => x[0] === d.top);
+  const cc = (CUPS.find((x) => x.id === cup) || CUPS[0]).c; const gold = cup === 'gold';
+  let o = `<svg viewBox="-40 -52 80 100" width="${sz}" height="${sz * 1.25}" aria-hidden="true"><path d="M-24 -26 L24 -26 L18 40 Q0 46 -18 40Z" fill="${cc}" stroke="${gold ? '#D9B86C' : '#B94F78'}" stroke-width="2.5" stroke-linejoin="round"/>`;
+  if (base) o += `<path d="M-22 -14 L22 -14 L17 38 Q0 43 -17 38Z" fill="${base[1]}" opacity=".95"/>`;
+  if (syr && syr[1]) o += `<path d="M-19 20 L19 20 L17 38 Q0 43 -17 38Z" fill="${syr[1]}" opacity=".8"/>`;
+  if (top && top[0] === 'Boba') o += [[-10, 32], [-2, 35], [7, 31], [12, 36], [-14, 26], [3, 27]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3.4" fill="#5A3A3A"/>`).join('');
+  if (top && top[0] === 'Cream') o += `<path d="M-24 -26 q4 -14 12 -12 q4 -12 12 -8 q8 -8 14 2 q8 -2 10 18z" fill="#fff" stroke="#B94F78" stroke-width="2"/>`;
+  if (top && top[0] === 'Sprinkles') o += `<path d="M-24 -26 q4 -14 12 -12 q4 -12 12 -8 q8 -8 14 2 q8 -2 10 18z" fill="#fff" stroke="#B94F78" stroke-width="2"/>` + [[-12, -30, '#F39BBB'], [-2, -36, '#C9B6F2'], [8, -32, '#A9D8C8'], [14, -28, '#FFE08A'], [0, -28, '#F39BBB']].map(([x, y, c]) => `<rect x="${x}" y="${y}" width="5" height="2" rx="1" fill="${c}" transform="rotate(30 ${x} ${y})"/>`).join('');
+  if (top && top[0] === 'Strawberry') o += `<path d="M0 -30 c-8 0 -10 8 -6 14 c2 4 6 6 6 6 c0 0 4 -2 6 -6 c4 -6 2 -14 -6 -14z" fill="#EE5F7E" stroke="#B94F78" stroke-width="2"/><path d="M-4 -30 l4 -5 l4 5z" fill="#9CCF93"/>`;
+  o += `<rect x="-27" y="-30" width="54" height="6" rx="3" fill="${gold ? '#F7D488' : '#fff'}" stroke="${gold ? '#D9B86C' : '#B94F78'}" stroke-width="2"/><line x1="8" y1="-30" x2="16" y2="-50" stroke="#B94F78" stroke-width="3" stroke-linecap="round"/></svg>`;
+  return o;
+}
+function newOrder() {
+  const p = (a) => a[Math.floor(Math.random() * a.length)][0];
+  cf.order = { name: NAMES[Math.floor(Math.random() * NAMES.length)], base: p(CAFE.base), syrup: p(CAFE.syrup), top: p(CAFE.top) };
+  cf.cur = {}; cf.pmax = Math.max(7, 14 - Math.floor(cf.served / 4)); cf.patience = cf.pmax;
+}
+function renderCafe() {
+  const st = cafeStore();
+  if (!cf.on) {
+    $('cafe').innerHTML = `<div class="card" style="text-align:center"><p class="qtext" style="margin-top:0">Open your little caf\u00e9 for 60 seconds</p><p style="color:var(--soft)">Read each order, build the drink, and tap <b>Serve</b> before they get tired of waiting.</p><div class="row"><div class="mini"><span>Best day</span><b>${st.best} \u2661</b></div><div class="mini"><span>Hearts earned</span><b>${st.total} \u2661</b></div></div>
+      <span class="label">Your cups</span><div class="row">${CUPS.map((c) => { const ok = st.total >= c.need; return `<button type="button" class="cupb${st.cup === c.id ? ' on' : ''}" data-cup="${c.id}" ${ok ? '' : 'disabled'} aria-label="${esc(c.name)}${ok ? '' : ', unlocks at ' + c.need + ' hearts'}">${drinkSvg({ base: 'Strawberry', syrup: 'Plain', top: 'Cream' }, c.id, 34)}<span>${ok ? esc(c.name) : '\uD83D\uDD12 ' + c.need}</span></button>`; }).join('')}</div>
+      <button type="button" class="pill solid" data-cf="start" style="margin-top:14px">Open the caf\u00e9 \u2615</button></div>`;
+    return;
+  }
+  const o = cf.order, c = cf.cur;
+  $('cafe').innerHTML = `<div class="cafehud"><span>\u23F1 ${cf.time}s</span><span>${cf.hearts} \u2661</span><span>${cf.served} served</span></div>
+    <div class="card order"><div class="ordtxt"><b>${esc(o.name)} would like\u2026</b><span>${esc(o.base)}${o.syrup !== 'Plain' ? ' + ' + esc(o.syrup) : ''}${o.top !== 'None' ? ' + ' + esc(o.top) + ' on top' : ''}</span><i class="rwbar"><i style="width:${(cf.patience / cf.pmax) * 100}%;${cf.patience < 4 ? 'background:#E58AA0' : ''}"></i></i></div>${drinkSvg(o, 'classic', 46)}</div>
+    <div class="card"><div class="cafemain"><div class="cupwrap">${drinkSvg(c, st.cup, 86)}</div><div style="flex:1;min-width:0">` +
+    [['base', 'Base'], ['syrup', 'Syrup'], ['top', 'Topping']].map(([k, l]) => `<span class="label" style="margin-top:6px">${l}</span><div class="ing">${CAFE[k].map(([n, col]) => `<button type="button" data-ing="${k}" data-v="${n}" aria-pressed="${c[k] === n}"><i style="background:${col || '#fff'}"></i>${n}</button>`).join('')}</div>`).join('') +
+    `</div></div><div class="row"><button type="button" class="pill" data-cf="clear">Start over</button><button type="button" class="pill solid" data-cf="serve">Serve \u2661</button></div><p class="hint">${esc(cf.msg)}</p></div>`;
+}
+function cafeTick() {
+  if (!cf.on) return; cf.time--; cf.patience--;
+  if (cf.patience <= 0) { cf.msg = cf.order.name + ' had to go. Next customer!'; newOrder(); }
+  if (cf.time <= 0) { cafeEnd(); return; }
+  if (location.hash !== '#cafe') { cafeEnd(true); return; }
+  renderCafe();
+}
+function cafeEnd(silent) {
+  clearInterval(cf.timer); cf.on = false; const st = cafeStore(); const best = cf.hearts > st.best; st.best = Math.max(st.best, cf.hearts); st.total += cf.hearts; store.set('arcade-cafe', st);
+  renderCafe(); if (!silent) toast((best ? 'New best day! ' : 'Caf\u00e9 closed! ') + cf.served + ' drinks, ' + cf.hearts + ' hearts \u2661');
+}
+$('cafe').addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b || b.disabled) return; const d = b.dataset;
+  if (d.cup) { const st = cafeStore(); st.cup = d.cup; store.set('arcade-cafe', st); renderCafe(); return; }
+  if (d.cf === 'start') { Object.assign(cf, { on: true, time: 60, served: 0, hearts: 0, msg: '' }); newOrder(); clearInterval(cf.timer); cf.timer = setInterval(cafeTick, 1000); renderCafe(); return; }
+  if (!cf.on) return;
+  if (d.ing) cf.cur[d.ing] = d.v;
+  else if (d.cf === 'clear') cf.cur = {};
+  else if (d.cf === 'serve') {
+    const o = cf.order, c = cf.cur; const need = { base: o.base, syrup: o.syrup, top: o.top };
+    const ok = c.base === need.base && (c.syrup || 'Plain') === need.syrup && (c.top || 'None') === need.top;
+    if (ok) { const h = 3 + Math.max(0, Math.round(cf.patience / 3)); cf.hearts += h; cf.served++; cf.msg = 'Perfect! ' + o.name + ' left ' + h + ' hearts \u2661'; newOrder(); }
+    else { cf.msg = 'Not quite what ' + o.name + ' ordered. Check the order \u2661'; }
+  }
+  renderCafe();
+});
+
+/* ---------- Bloom Garden ---------- */
+const FLOWERS = [
+  { id: 'tulip', name: 'Pink Tulip', c: '#F39BBB', rare: 0 }, { id: 'daisy', name: 'Daisy', c: '#FFFFFF', rare: 0 }, { id: 'sun', name: 'Little Sunflower', c: '#FFD36B', rare: 0 },
+  { id: 'lav', name: 'Lavender', c: '#B9A0E0', rare: 0 }, { id: 'rose', name: 'Blush Rose', c: '#F6A9C2', rare: 1 }, { id: 'peony', name: 'Peony', c: '#F8C3D4', rare: 1 },
+  { id: 'jasmine', name: 'Jasmine', c: '#FFF6E0', rare: 1 }, { id: 'orchid', name: 'Lilac Orchid', c: '#C9B6F2', rare: 1 }, { id: 'lotus', name: 'Lotus', c: '#FBD0DE', rare: 2 },
+  { id: 'cherry', name: 'Cherry Blossom', c: '#FDE1EA', rare: 2 }, { id: 'blue', name: 'Moon Bloom', c: '#C9E7F5', rare: 2 }, { id: 'gold', name: 'Golden Rose', c: '#F7D488', rare: 3 }
+];
+const RARE = ['Sweet', 'Lovely', 'Rare', 'Very rare'];
+const gd = () => store.get('arcade-garden', { pots: [null, null, null, null, null, null], spent: 0, free: {}, found: {} });
+function dropsEarned(g) { return Object.keys(g.free).length + (prog.show || 0) + (prog.water || 0); }
+function pickFlower() { const r = Math.random(); const tier = r < 0.03 ? 3 : r < 0.15 ? 2 : r < 0.45 ? 1 : 0; const pool = FLOWERS.filter((f) => f.rare === tier); return pool[Math.floor(Math.random() * pool.length)].id; }
+function plantSvg(p) {
+  const f = p && FLOWERS.find((x) => x.id === p.f);
+  let o = `<svg viewBox="-40 -70 80 110" width="80" height="110" aria-hidden="true">`;
+  if (p) {
+    const st = Math.min(4, p.w);
+    if (st >= 1) o += `<path d="M0 6 Q-2 -${10 + st * 8} 0 -${12 + st * 10}" stroke="#7FBF7A" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M0 -6 q-12 -4 -14 -14 q12 0 14 10z" fill="#A9D8A0"/>` + (st >= 2 ? `<path d="M0 -16 q12 -4 14 -14 q-12 0 -14 10z" fill="#B8E2AE"/>` : '');
+    else o += `<ellipse cx="0" cy="4" rx="5" ry="3.5" fill="#B48A6A"/>`;
+    if (st === 3) o += `<ellipse cx="0" cy="-${12 + st * 10}" rx="7" ry="10" fill="${f.c}" stroke="#B94F78" stroke-width="2"/>`;
+    if (st >= 4) o += `<g transform="translate(0 -52)">` + [0, 60, 120, 180, 240, 300].map((a) => `<ellipse cx="0" cy="-10" rx="7" ry="11" transform="rotate(${a})" fill="${f.c}" stroke="#B94F78" stroke-width="2"/>`).join('') + `<circle r="6" fill="#FFE08A" stroke="#B94F78" stroke-width="2"/></g>`;
+  }
+  o += `<path d="M-22 8 h44 l-6 30 h-32z" fill="#F6A9C2" stroke="#B94F78" stroke-width="2.5" stroke-linejoin="round"/><rect x="-25" y="4" width="50" height="9" rx="4" fill="#FDE1EA" stroke="#B94F78" stroke-width="2.5"/></svg>`;
+  return o;
+}
+function renderGarden() {
+  const g = gd(); const left = dropsEarned(g) - g.spent; const claimed = !!g.free[TODAY]; const nFound = Object.keys(g.found).length;
+  $('garden').innerHTML = `<div class="card" style="text-align:center"><b style="font-size:26px">\uD83D\uDCA7 ${left}</b><span style="display:block;color:var(--soft);font-size:14px">water drops</span>
+    <button type="button" class="pill${claimed ? '' : ' solid'}" data-gd="claim" ${claimed ? 'disabled' : ''} style="margin-top:8px">${claimed ? 'Today\u2019s drop collected \u2661' : 'Collect today\u2019s drop'}</button>
+    <p style="font-size:13px;color:var(--soft);margin:10px 0 0">Get more drops by showing up in Soft Life Diary and hitting your water goal on this phone.</p></div>
+    <div class="pots">${g.pots.map((p, i) => `<div class="pot">${plantSvg(p)}${!p ? `<button type="button" class="pill" data-gd="plant" data-i="${i}">Plant a seed</button>` : p.w >= 4 ? `<button type="button" class="pill solid" data-gd="pick" data-i="${i}">Pick it \u2661</button>` : `<button type="button" class="pill" data-gd="water" data-i="${i}" ${left > 0 ? '' : 'disabled'}>\uD83D\uDCA7 Water (${p.w}/4)</button>`}</div>`).join('')}</div>
+    <div class="card" style="margin-top:12px"><b>My flower collection \u00b7 ${nFound} of ${FLOWERS.length}</b><div class="flist">${FLOWERS.map((f) => g.found[f.id] ? `<div class="fl on"><span style="background:${f.c}"></span><b>${esc(f.name)}</b><em>${RARE[f.rare]}${g.found[f.id] > 1 ? ' \u00d7' + g.found[f.id] : ''}</em></div>` : `<div class="fl"><span></span><b>???</b><em>${RARE[f.rare]}</em></div>`).join('')}</div></div>`;
+}
+$('garden').addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b || b.disabled) return; const d = b.dataset; const g = gd(); const i = +d.i;
+  if (d.gd === 'claim') { g.free[TODAY] = 1; toast('A fresh water drop \uD83D\uDCA7'); }
+  else if (d.gd === 'plant') g.pots[i] = { f: pickFlower(), w: 0 };
+  else if (d.gd === 'water') { if (dropsEarned(g) - g.spent <= 0) return; g.pots[i].w++; g.spent++; if (g.pots[i].w >= 4) toast('Something bloomed! \uD83C\uDF38'); }
+  else if (d.gd === 'pick') { const f = FLOWERS.find((x) => x.id === g.pots[i].f); const isNew = !g.found[f.id]; g.found[f.id] = (g.found[f.id] || 0) + 1; g.pots[i] = null; toast((isNew ? 'New flower! ' : '') + f.name + ' (' + RARE[f.rare] + ') \u2661'); }
+  else return;
+  store.set('arcade-garden', g); renderGarden();
+});
+
+/* ---------- Daily Scratch Card ---------- */
+const SCRATCH = [
+  ['task', 'Drink a full glass of water right now'], ['task', 'Take a 10-minute walk without your phone'], ['task', 'Text someone you love just to say hi'],
+  ['task', 'Tidy one small corner of your room'], ['task', 'Stretch for 5 minutes before bed'], ['task', 'Write down 3 things you\u2019re grateful for'],
+  ['task', 'Make yourself a warm drink and sip it slowly'], ['task', 'Put on your favourite outfit today'], ['task', 'Read 5 pages of a book'],
+  ['task', 'Sit in sunlight for a few minutes'], ['task', 'Say no to one thing that drains you'], ['task', 'Spend 5 quiet minutes just breathing'],
+  ['task', 'Unfollow one account that makes you feel less'], ['task', 'Give yourself a compliment out loud'], ['task', 'Go to bed 30 minutes earlier tonight'],
+  ['task', 'Do one small kind thing for someone'], ['task', 'Moisturise your hands and feet'], ['task', 'Plan one thing to look forward to this week'],
+  ['aff', 'Today is a soft new start.'], ['aff', 'You are allowed to take things slowly.'], ['aff', 'Small steps still take you somewhere beautiful.'],
+  ['aff', 'You are worthy of gentle days.'], ['aff', 'Be proud of how far you\u2019ve come.'], ['aff', 'Your peace matters.'],
+  ['aff', 'You don\u2019t have to have it all figured out today.'], ['aff', 'Kindness to yourself counts too.'], ['aff', 'Something lovely is on its way to you.']
+];
+const scStore = () => store.get('arcade-scratch', { days: {} });
+function todayCard() { let h = 0; for (const ch of TODAY) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return h % SCRATCH.length; }
+function renderScratch() {
+  const st = scStore(); const card = SCRATCH[todayCard()]; const done = st.days[TODAY];
+  const log = Object.keys(st.days).sort().reverse().slice(0, 14);
+  $('scratch').innerHTML = `<div class="scwrap"><div class="scunder"><span class="badge">${card[0] === 'task' ? 'Today\u2019s soft task' : 'A little reminder'}</span><p>${esc(card[1])}</p>${card[0] === 'task' ? `<button type="button" class="pill${done === 'did' ? ' solid' : ''}" data-sc="did">${done === 'did' ? 'Done \u2661' : 'I did it'}</button>` : '<span style="font-size:22px">\u2661</span>'}</div>${done ? '' : '<canvas id="sc-canvas" width="600" height="360" aria-label="Scratch to reveal"></canvas>'}</div>
+    <p class="hint">${done ? 'Come back tomorrow for a new card \u2661' : 'Scratch the card with your finger to reveal today\u2019s surprise'}</p>
+    ${log.length ? `<div class="card" style="margin-top:12px"><b>Recent cards</b>${log.map((k) => { const c = SCRATCH[(() => { let h = 0; for (const ch of k) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return h % SCRATCH.length; })()]; return `<div class="sclog"><span>${esc(k.slice(5).replace('-', '/'))}</span><p>${esc(c[1])}</p>${st.days[k] === 'did' ? '<em>\u2665</em>' : ''}</div>`; }).join('')}</div>` : ''}`;
+  if (!done) setupScratch();
+}
+function setupScratch() {
+  const cv = $('sc-canvas'); const x = cv.getContext('2d');
+  const gr = x.createLinearGradient(0, 0, 600, 360); gr.addColorStop(0, '#F6A9C2'); gr.addColorStop(1, '#C9B6F2'); x.fillStyle = gr; x.fillRect(0, 0, 600, 360);
+  x.fillStyle = '#ffffff55'; for (let i = 0; i < 40; i++) { x.beginPath(); x.arc(Math.random() * 600, Math.random() * 360, 3 + Math.random() * 5, 0, 7); x.fill(); }
+  x.fillStyle = '#fff'; x.textAlign = 'center'; x.font = '700 40px Quicksand, sans-serif'; x.fillText('Scratch me \u2661', 300, 195);
+  x.globalCompositeOperation = 'destination-out'; let down = false; let n = 0;
+  const pt = (e) => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * 600 / r.width, (e.clientY - r.top) * 360 / r.height]; };
+  const scr = (e) => { const [px, py] = pt(e); x.beginPath(); x.arc(px, py, 34, 0, 7); x.fill(); if (++n % 12 === 0) check(); };
+  const check = () => { const d = x.getImageData(0, 0, 600, 360).data; let clear = 0; for (let i = 3; i < d.length; i += 64) if (d[i] === 0) clear++; if (clear / (d.length / 64) > 0.5) { const st = scStore(); st.days[TODAY] = st.days[TODAY] || 'seen'; store.set('arcade-scratch', st); cv.style.transition = 'opacity .5s'; cv.style.opacity = '0'; setTimeout(renderScratch, 500); } };
+  cv.addEventListener('pointerdown', (e) => { down = true; cv.setPointerCapture(e.pointerId); scr(e); });
+  cv.addEventListener('pointermove', (e) => { if (down) scr(e); });
+  cv.addEventListener('pointerup', () => { down = false; check(); });
+}
+$('scratch').addEventListener('click', (e) => { const b = e.target.closest('[data-sc]'); if (!b) return; const st = scStore(); st.days[TODAY] = st.days[TODAY] === 'did' ? 'seen' : 'did'; store.set('arcade-scratch', st); if (st.days[TODAY] === 'did') toast('So proud of you \u2661'); renderScratch(); });
+
+/* ---------- Hub icons + routing ---------- */
+$('ic-room').innerHTML = thumb(ROOM.find((x) => x.id === 'bed')).replace('<svg', '<svg width="58" height="44"');
+$('ic-board').innerHTML = `<svg width="54" height="54" viewBox="-30 -30 60 60" aria-hidden="true"><rect x="-24" y="-26" width="48" height="52" rx="6" fill="#fff" ${SW}/><rect x="-17" y="-18" width="16" height="16" rx="2" fill="#FFF3C4" transform="rotate(-6 -9 -10)"/><rect x="2" y="-16" width="15" height="15" rx="2" fill="#E9DEFB" transform="rotate(5 9 -8)"/><path d="M-6 18 C-18 10 -18 2 -12 0 C-8 -1 -6 2 -6 3 C-6 2 -4 -1 0 0 C6 2 6 10 -6 18z" fill="#F39BBB"/><path d="M12 6 Q13 12 19 13 Q13 14 12 20 Q11 14 5 13 Q11 12 12 6z" fill="#F6A9C2"/></svg>`;
+$('ic-bm').innerHTML = `<svg width="50" height="50" viewBox="-22 -22 44 44" aria-hidden="true">${GEMS[0].svg}</svg>`;
+$('ic-cafe').innerHTML = drinkSvg({ base: 'Strawberry', syrup: 'Rose', top: 'Cream' }, 'pink', 40);
+$('ic-garden').innerHTML = plantSvg({ f: 'tulip', w: 4 }).replace('width="80" height="110"', 'width="44" height="60"');
+$('ic-scratch').innerHTML = `<svg width="54" height="40" viewBox="0 0 54 40" aria-hidden="true"><rect x="2" y="4" width="50" height="32" rx="8" fill="#F6A9C2" stroke="${S}" stroke-width="2.5"/><path d="M10 26 q8 -14 16 -4 t16 -6" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/></svg>`;
+$('ic-quiz').innerHTML = `<svg width="50" height="50" viewBox="-25 -25 50 50" aria-hidden="true"><circle r="20" fill="#fff" ${SW}/><path d="M-7 -6 a7 7 0 1 1 10 6 c-3 2 -3 3 -3 6" fill="none" ${SW}/><circle cx="0" cy="12" r="2.5" fill="${S}"/></svg>`;
+function route() {
+  const h = location.hash.slice(1) || 'hub'; const v = ['hub', 'room', 'board', 'quiz', 'bm', 'cafe', 'garden', 'scratch'].includes(h) ? h : 'hub';
+  document.querySelectorAll('.view').forEach((s) => { s.hidden = s.id !== 'v-' + v; });
+  if (v === 'room') { room.render(); renderRoomLib(); }
+  if (v === 'board') { board.render(); renderBoardLib(); }
+  if (v === 'bm') { const sv = store.get('arcade-bm', {}); $('bm-over').hidden = true; if (!BM.grid.length) bmLevelStart(sv.level || 1); else renderBM(); }
+  if (v === 'cafe') renderCafe();
+  if (v === 'garden') renderGarden();
+  if (v === 'scratch') renderScratch();
+  if (v === 'quiz') { qz.quiz = null; qz.i = -1; renderQuiz(); }
+  scrollTo(0, 0);
+}
+addEventListener('hashchange', route); route(); renderRewards();
+if (fresh.length) { const names = fresh.flatMap((r) => r.room.map((id) => ROOM.find((x) => x.id === id).label).concat(r.stick.map((id) => STICK.find((x) => x.id === id).label))); setTimeout(() => toast('✨ New treats unlocked: ' + names.join(', ') + ' ♡'), 600); }
+}
+</script>
+</body>
+</html>
